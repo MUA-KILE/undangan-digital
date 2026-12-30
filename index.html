@@ -333,6 +333,7 @@ const CONFIG = {
   ],
   gallery: ["", "", "", "", "", ""],          // isi URL foto, kosong = placeholder
   music: "",                                   // URL file mp3; kosong = lagu bawaan (Gymnopédie No. 1, CC BY)
+  musicStart: 0,                               // musik mulai dari detik ini (mis. 45 atau "1:23"); 0 = dari awal
   whatsapp: "6281234567890",                   // nomor WA penerima RSVP
   banks: [
     { bank: "BCA", number: "1234567890", holder: "a.n. Nama Pria" },
@@ -404,6 +405,8 @@ function mergeData(d){
   if (!d) return;
   ["groom","bride"].forEach(k=>{ if(d[k]) for(const f in d[k]) if(d[k][f]) CFG[k][f]=d[k][f]; });
   ["weddingDateISO","music","whatsapp"].forEach(k=>{ if(d[k]) CFG[k]=d[k]; });
+  if (d.musicStart !== undefined && d.musicStart !== null && d.musicStart !== "")
+    CFG.musicStart = d.musicStart;   // 0 pun valid: menimpa CONFIG
   if (d.events && d.events.length) CFG.events = d.events;
   if (d.gallery && d.gallery.length) CFG.gallery = d.gallery;
   if (d.banks && d.banks.length) CFG.banks = d.banks;
@@ -469,8 +472,29 @@ document.addEventListener("keydown", e=>{
    lagu bawaan instrumental romantis bebas lisensi CC BY 3.0 dari
    Wikimedia Commons (bukan dari situs referensi). */
 const DEFAULT_MUSIC = "https://upload.wikimedia.org/wikipedia/commons/2/2a/Gymnopedie_No._1_%28ISRC_USUAN1100787%29.mp3";
-let audio = null, musicSrc = "";
+let audio = null, musicSrc = "", musicStartApplied = null;
 function musicUrl(){ return CFG.music || DEFAULT_MUSIC; }
+/* Detik mulai musik dari spreadsheet (musik_mulai_detik) / CONFIG:
+   angka detik (45, "45,5") atau "menit:detik" ("1:23"). */
+function musicStartSec(){
+  const v = CFG.musicStart;
+  if (typeof v === "number") return isFinite(v) && v > 0 ? v : 0;
+  const text = String(v == null ? "" : v).trim().replace(",", ".");
+  const m = text.match(/^(\d+):([0-5]?\d(?:\.\d+)?)$/);
+  const sec = m ? (+m[1]) * 60 + parseFloat(m[2]) : parseFloat(text);
+  return isFinite(sec) && sec > 0 ? sec : 0;
+}
+/* Lompat ke detik mulai; tunggu metadata bila belum siap.
+   Bila detik mulai >= durasi lagu, mulai dari 0 agar tidak loop kosong. */
+function seekMusicStart(a){
+  const start = musicStartSec();
+  const apply = () => {
+    try { a.currentTime = (isFinite(a.duration) && a.duration > 0 && start >= a.duration) ? 0 : start; }
+    catch(e){}
+  };
+  apply();
+  if (a.readyState < 1) a.addEventListener("loadedmetadata", apply, { once: true });
+}
 function updateMusicUI(){
   const playing = !!(audio && !audio.paused && !audio.ended);
   $("musicBtn").classList.toggle("playing", playing);
@@ -482,15 +506,30 @@ function syncMusic(){
   updateMusicUI();
   if (!opened) return;
   const url = musicUrl();
-  if (audio && musicSrc === url) return;
+  if (audio && musicSrc === url) {
+    /* Data spreadsheet tiba belakangan: detik mulai berubah dan lagu
+       masih di bagian sebelum detik itu -> lompat ke sana. */
+    if (musicStartApplied !== musicStartSec()) {
+      musicStartApplied = musicStartSec();
+      if (audio.currentTime < musicStartApplied) seekMusicStart(audio);
+    }
+    return;
+  }
   const wasPlaying = audio ? !audio.paused : true;
   if (audio) audio.pause();
   musicSrc = url;
+  musicStartApplied = musicStartSec();
   audio = new Audio(url);
-  audio.loop = true; audio.volume = 0.55; audio.preload = "auto";
+  /* loop manual lewat "ended" agar kembali ke detik mulai, bukan 0 */
+  audio.loop = false; audio.volume = 0.55; audio.preload = "auto";
+  seekMusicStart(audio);   // play pertama mulai dari detik yang diatur
   audio.addEventListener("play", updateMusicUI);
   audio.addEventListener("pause", updateMusicUI);
-  audio.addEventListener("ended", updateMusicUI);
+  audio.addEventListener("ended", () => {
+    seekMusicStart(audio);
+    audio.play().catch(updateMusicUI);
+    updateMusicUI();
+  });
   audio.addEventListener("error", ()=>{ updateMusicUI(); toast("Musik belum bisa diputar."); });
   $("musicBtn").style.display = "block";
   if (wasPlaying) audio.play().catch(updateMusicUI);
