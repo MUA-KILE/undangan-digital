@@ -27,32 +27,18 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 #app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--cream);box-shadow:0 0 60px rgba(0,0,0,.45);overflow:hidden}
 @media(min-width:520px){#app{top:16px;bottom:16px;border-radius:28px}}
 /* ===== HALAMAN ===== */
-/* Area scroll halaman = persis bagian dalam bingkai (#frame):
-   inset .page sama dengan inset bingkai, jadi konten yang di-scroll
-   terpotong (clip) di garis bingkai atas/bawah/kiri/kanan dan tidak
-   pernah tampil di luar bingkai. Mobile: bingkai top12/bottom88/
-   kiri-kanan12 dari tepi #app. Layar >=520px #app bergeser 16px dan
-   bingkai top28/bottom104, selisihnya tetap 12/88 dari tepi #app,
-   jadi inset .page tidak perlu berubah. Desktop di bawah. */
-.page{position:absolute;top:12px;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));border-radius:20px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:36px 16px 56px;text-align:center;opacity:0;pointer-events:none;transition:opacity .55s ease;scrollbar-width:none}
+/* Bingkai adalah bagian DESAIN tiap halaman: garis emas mengelilingi
+   .inner (konten halaman itu sendiri), ikut bergerak saat halaman
+   di-scroll dan memanjang mengikuti isi halaman. Bukan overlay
+   fixed yang menempel di layar, dan konten tidak terpotong paksa
+   di garis bingkai — halaman scroll normal, bingkai membungkus
+   seluruh isi dari atas sampai bawah halaman. */
+.page{position:absolute;top:0;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:16px 16px 28px;text-align:center;opacity:0;pointer-events:none;transition:opacity .55s ease;scrollbar-width:none;display:flex;flex-direction:column}
 .page::-webkit-scrollbar{display:none}
 .page.active{opacity:1;pointer-events:auto;z-index:2}
-/* Geser transisi di .inner (bukan .page) agar kotak scroll/clip
-   .page tetap diam sejajar bingkai selama ganti halaman. */
-.page .inner{position:relative;transform:translateX(46px);transition:transform .55s cubic-bezier(.3,.8,.3,1)}
+.page .inner{position:relative;flex:1 0 auto;border:1px solid rgba(201,162,75,.65);border-radius:20px;padding:36px 20px 52px;transform:translateX(46px);transition:transform .55s cubic-bezier(.3,.8,.3,1)}
 .page.from-left .inner{transform:translateX(-46px)}
 .page.active .inner{transform:none}
-/* Bingkai PAKEM: elemen terpisah di dalam #app (di luar .page),
-   position:fixed terhadap viewport, jadi benar-benar diam
-   di layar dari atas sampai bawah di semua halaman, tidak ikut
-   scroll RSVP/halaman lain maupun transisi ganti halaman. Konten
-   .page yang scroll di dalamnya. Kiri/kanan mengikuti kotak #app
-   (maks 480px di tengah) + inset 12px. Bawahnya berhenti di atas
-   bottom nav (76px) + jarak, jadi tidak tertutup nav. Z-index 10:
-   di atas konten halaman (z2), di bawah pageDots (z15), nav (z20),
-   disc musik (z40) dan cover (z50). */
-#frame{position:fixed;top:12px;bottom:calc(88px + env(safe-area-inset-bottom));left:max(12px,calc((100vw - 480px)/2 + 12px));right:max(12px,calc((100vw - 480px)/2 + 12px));border:1px solid rgba(201,162,75,.65);border-radius:20px;pointer-events:none;z-index:10}
-@media(min-width:520px){#frame{top:28px;bottom:calc(104px + env(safe-area-inset-bottom))}}
 .page h2{font-size:2rem;color:var(--emerald);margin-top:8px}
 /* ===== BOTTOM NAV ===== */
 #bottomNav{position:absolute;left:0;right:0;bottom:0;height:76px;background:linear-gradient(180deg,var(--emerald2),var(--emerald));display:flex;z-index:20;border-top:1px solid rgba(201,162,75,.55);padding-bottom:env(safe-area-inset-bottom)}
@@ -75,10 +61,6 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 #cover.loading::after{content:"Memuat undangan…";position:absolute;left:0;right:0;bottom:52px;font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-soft);animation:coverPulse 1.4s ease-in-out infinite}
 @keyframes coverPulse{0%,100%{opacity:.35}50%{opacity:1}}
 #openBtn:disabled{opacity:.55;cursor:wait}
-/* Bingkai halaman hanya tampil setelah undangan dibuka, supaya di
-   cover tidak dobel dengan bingkai cover (#cover::before). */
-#frame{opacity:0;transition:opacity .6s ease .35s}
-body.opened #frame{opacity:1}
 #cover::before{content:"";position:absolute;inset:16px;border:1px solid rgba(201,162,75,.6);border-radius:18px;pointer-events:none}
 #cover .initials{width:118px;height:118px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:2rem;color:#f3e5c3;background:rgba(201,162,75,.12);margin:22px 0}
 #cover h1{font-size:2.7rem;line-height:1.15;color:#fff}
@@ -152,12 +134,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   #bottomNav button:hover{opacity:1;background:rgba(251,247,238,.08)}
   #bottomNav button.active{background:rgba(201,162,75,.16)}
   #bottomNav button.active::before{top:auto;bottom:-14px;width:44px;height:3px;border-radius:6px 6px 0 0}
-  #pageDots{bottom:19px}
+  #pageDots{bottom:14px}
   #musicBtn{right:30px;bottom:30px}
-  /* inset sama persis #frame desktop: konten ter-clip di dalam bingkai */
-  .page{top:94px;bottom:22px;left:22px;right:22px;border-radius:26px;padding:48px clamp(40px,5vw,80px) 56px}
-  #frame{top:94px;bottom:22px;left:22px;right:22px;border-radius:26px}
-  .page .inner{max-width:1140px;margin:0 auto}
+  /* halaman di bawah nav atas; bingkai desain membungkus .inner */
+  .page{top:72px;bottom:0;left:0;right:0;padding:26px clamp(24px,4vw,56px) 40px}
+  .page .inner{width:100%;max-width:1140px;margin:0 auto;border-radius:26px;padding:48px clamp(36px,4vw,64px) 60px}
   .page h2{font-size:2.6rem}
   /* Cover desktop */
   #cover{padding:48px}
@@ -167,7 +148,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   #cover .amp{font-size:3rem}
   #cover .guest b{font-size:1.5rem}
   /* Home: hero dua kolom */
-  .page[data-page="home"] .inner{display:grid;grid-template-columns:1.08fr .92fr;column-gap:72px;align-items:center;min-height:calc(100vh - 220px);text-align:left}
+  .page[data-page="home"] .inner{display:grid;grid-template-columns:1.08fr .92fr;column-gap:72px;align-items:center;text-align:left}
   .page[data-page="home"] .home-main{max-width:560px}
   .page[data-page="home"] .divider{margin-left:0}
   .home-names{font-size:4.4rem}
@@ -339,7 +320,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   <button data-go="rsvp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3-6.2"/><path d="M21 4v5h-5"/></svg>RSVP</button>
   <button data-go="amplop"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>Amplop</button>
 </nav>
-<div id="frame" aria-hidden="true"></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -726,7 +706,7 @@ $("openBtn").addEventListener("click", () => {
   if (!dataReady) return;   // tunggu data spreadsheet dulu
   opened = true;
   musicWantPlay = true;
-  document.body.classList.add("opened");   // bingkai halaman tampil
+  document.body.classList.add("opened");   // undangan dibuka
   $("cover").classList.add("open");
   const start = pages.findIndex(p => p.dataset.page === location.hash.slice(1));
   if (start > 0) goTo(start);
