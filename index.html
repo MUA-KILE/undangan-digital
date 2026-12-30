@@ -326,6 +326,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
    GANTI SEMUA DATA UNDANGAN DI BLOK CONFIG INI SAJA
    Kosongkan foto/musik ("") bila belum ada, tampil placeholder.
    Nama tamu bisa dari link: ?to=Nama+Tamu
+   Atau kode unik tamu: ?k=A7K9 (nama diambil dari tab TAMU
+   spreadsheet; RSVP & ucapan otomatis terikat kode itu)
    Data juga bisa diisi lewat spreadsheet (API di bawah); bila
    spreadsheet sudah diisi, datanya menimpa CONFIG contoh ini.
    ================================================================ */
@@ -368,8 +370,31 @@ const esc = v => String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;")
   .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 let CFG = JSON.parse(JSON.stringify(CONFIG));
 let wd = new Date(CFG.weddingDateISO);
-const to = new URLSearchParams(location.search).get("to");
+const params = new URLSearchParams(location.search);
+const to = params.get("to");
 if (to) { $("guestName").textContent = to; $("rsvpName").value = to; $("wishName").value = to; }
+/* Kode unik tamu ?k=A7K9: backend memvalidasi ke tab TAMU dan
+   mencatat undangan dibuka. Bila valid, nama tamu dari spreadsheet
+   menimpa ?to= dan kolom nama RSVP/ucapan terkunci; kode ikut
+   terkirim agar RSVP/ucapan terikat tamu yang benar (backend tetap
+   memaksa nama pemilik kode). Bila tidak valid, kode dibuang dan
+   undangan berjalan seperti link biasa. */
+let guestCode = (params.get("k") || params.get("kode") || "").trim().toUpperCase();
+if (guestCode) {
+  fetch(API_URL + "?api=undangan_tamu&k=" + encodeURIComponent(guestCode))
+    .then(r => r.json()).then(res => {
+      if (res && res.success && res.valid && res.guest && res.guest.nama) {
+        guestCode = res.guest.kode || guestCode;
+        $("guestName").textContent = res.guest.nama;
+        [$("rsvpName"), $("wishName")].forEach(inp => {
+          inp.value = res.guest.nama; inp.readOnly = true;
+        });
+      } else {
+        guestCode = "";
+        toast("Kode tamu tidak ditemukan, undangan dibuka sebagai tamu umum.");
+      }
+    }).catch(() => { /* offline: kode tetap dikirim, backend yang memvalidasi */ });
+}
 
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
 
@@ -660,7 +685,8 @@ $("rsvpForm").addEventListener("submit", async e => {
   try {
     const res = await apiPost("undangan_rsvp_add", {
       nama: $("rsvpName").value, hadir: $("rsvpAttend").value,
-      jumlah: parseInt($("rsvpCount").value, 10) || 1 });
+      jumlah: parseInt($("rsvpCount").value, 10) || 1,
+      kode: guestCode || undefined });
     toast(res && res.success ? "RSVP tersimpan, terima kasih ✓"
       : ((res && res.message) || "RSVP belum tersimpan, coba lagi."));
   } catch(err){ toast("RSVP belum tersimpan, coba lagi."); }
@@ -683,7 +709,8 @@ $("wishForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
     const res = await apiPost("undangan_ucapan_add",
-      { nama: $("wishName").value, pesan: $("wishText").value });
+      { nama: $("wishName").value, pesan: $("wishText").value,
+        kode: guestCode || undefined });
     if (res && res.success){ $("wishText").value=""; toast("Ucapan terkirim, terima kasih ✓"); loadWishes(); }
     else toast((res && res.message) || "Ucapan belum terkirim.");
   } catch(err){ toast("Ucapan belum terkirim, coba lagi."); }
