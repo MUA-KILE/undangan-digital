@@ -8,148 +8,176 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{--maroon:#360614;--maroon2:#57102a;--rose:#b76e79;--rose-dark:#a85d68;--gold:#c9a24b;--cream:#fbf6ef;--ink:#3d2b2e;--muted:#8a7378}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;overflow-x:hidden}
-body.locked{overflow:hidden}
+:root{--emerald:#063f2e;--emerald2:#0a5c42;--emerald-soft:#e7f0ea;--gold:#c9a24b;--gold-soft:#e8d5a8;--cream:#fbf7ee;--ink:#22332b;--muted:#6f7f74}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Jost',sans-serif;background:var(--emerald);color:var(--ink);line-height:1.6;overflow:hidden}
 h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 .script{font-family:'Great Vibes',cursive;font-weight:400}
-.eyebrow{letter-spacing:.35em;text-transform:uppercase;font-size:.68rem;color:var(--rose-dark)}
-.divider{display:flex;align-items:center;gap:12px;justify-content:center;margin:18px auto;max-width:220px}
+.eyebrow{letter-spacing:.35em;text-transform:uppercase;font-size:.68rem;color:var(--emerald2)}
+.divider{display:flex;align-items:center;gap:12px;justify-content:center;margin:16px auto;max-width:220px}
 .divider::before,.divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold))}
 .divider::after{background:linear-gradient(90deg,var(--gold),transparent)}
 .divider span{color:var(--gold);font-size:.8rem}
-.btn{display:inline-block;background:var(--maroon);color:#f3d9c8;border:1px solid var(--gold);padding:13px 30px;border-radius:999px;font-family:'Jost';letter-spacing:.12em;text-transform:uppercase;font-size:.75rem;cursor:pointer;text-decoration:none;transition:.3s}
-.btn:hover{background:var(--maroon2);transform:translateY(-2px)}
-.btn.rose{background:var(--rose-dark);color:#fff}
-.btn.ghost{background:transparent;color:var(--maroon)}
-section{padding:72px 22px;text-align:center;max-width:640px;margin:0 auto}
-.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease}
-.reveal.in{opacity:1;transform:none}
-/* COVER */
-#cover{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 50% 0%,var(--maroon2),var(--maroon) 70%);color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;transition:transform 1.1s cubic-bezier(.7,0,.2,1),opacity 1.1s}
-#cover.open{transform:translateY(-100%);opacity:.4;pointer-events:none}
-#cover::before{content:"";position:absolute;inset:16px;border:1px solid rgba(201,162,75,.55);border-radius:18px;pointer-events:none}
-#cover .initials{width:118px;height:118px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:2rem;color:#f3d9c8;background:rgba(183,110,121,.16);margin:22px 0}
+.btn{display:inline-block;background:var(--emerald);color:#f3e5c3;border:1px solid var(--gold);padding:13px 30px;border-radius:999px;font-family:'Jost';letter-spacing:.12em;text-transform:uppercase;font-size:.75rem;cursor:pointer;text-decoration:none;transition:.3s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(135deg,#d9b45f,var(--gold));color:var(--emerald);font-weight:500}
+.btn.ghost{background:transparent;color:var(--emerald)}
+/* ===== APP FRAME (mobile-first, seperti aplikasi) ===== */
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--cream);box-shadow:0 0 60px rgba(0,0,0,.45);overflow:hidden}
+@media(min-width:520px){#app{top:16px;bottom:16px;border-radius:28px}}
+/* ===== HALAMAN ===== */
+.page{position:absolute;inset:0;bottom:76px;overflow-y:auto;overscroll-behavior:contain;padding:44px 24px 36px;text-align:center;opacity:0;pointer-events:none;transform:translateX(46px);transition:opacity .55s ease,transform .55s cubic-bezier(.3,.8,.3,1);scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+.page.active{opacity:1;pointer-events:auto;transform:none;z-index:2}
+.page.from-left{transform:translateX(-46px)}
+.page.active.from-left{transform:none}
+.page::before{content:"";position:absolute;inset:12px;border:1px solid rgba(201,162,75,.4);border-radius:20px;pointer-events:none}
+.page h2{font-size:2rem;color:var(--emerald);margin-top:8px}
+.page .inner{position:relative;animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* ===== BOTTOM NAV ===== */
+#bottomNav{position:absolute;left:0;right:0;bottom:0;height:76px;background:linear-gradient(180deg,var(--emerald2),var(--emerald));display:flex;z-index:20;border-top:1px solid rgba(201,162,75,.55);padding-bottom:env(safe-area-inset-bottom)}
+#bottomNav button{flex:1;background:none;border:none;color:#cfe0d4;font-family:'Jost';font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.65;transition:.3s;position:relative}
+#bottomNav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bottomNav button.active{color:var(--gold-soft);opacity:1}
+#bottomNav button.active::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:34px;height:3px;border-radius:0 0 6px 6px;background:var(--gold)}
+#pageDots{position:absolute;left:0;right:0;bottom:84px;display:flex;justify-content:center;gap:7px;z-index:15;pointer-events:none}
+#pageDots i{width:7px;height:7px;border-radius:50%;background:rgba(6,63,46,.25);transition:.3s}
+#pageDots i.on{background:var(--gold);transform:scale(1.35)}
+/* ===== COVER ===== */
+#cover{position:absolute;inset:0;z-index:50;background:radial-gradient(120% 90% at 50% 0%,var(--emerald2),var(--emerald) 72%);color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 28px;transition:transform 1s cubic-bezier(.7,0,.2,1),opacity 1s}
+#cover.open{transform:translateY(-100%);opacity:.35;pointer-events:none}
+#cover::before{content:"";position:absolute;inset:16px;border:1px solid rgba(201,162,75,.6);border-radius:18px;pointer-events:none}
+#cover .initials{width:118px;height:118px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:2rem;color:#f3e5c3;background:rgba(201,162,75,.12);margin:22px 0}
 #cover h1{font-size:2.7rem;line-height:1.15;color:#fff}
-#cover .amp{font-family:'Great Vibes';color:var(--rose);font-size:2.2rem;display:block;margin:2px 0}
-#cover .guest{margin:26px 0 6px;font-size:.9rem;color:#e9d5cf}
+#cover .amp{font-family:'Great Vibes';color:var(--gold-soft);font-size:2.2rem;display:block;margin:2px 0}
+#cover .guest{margin:26px 0 6px;font-size:.9rem;color:#d8e6dc}
 #cover .guest b{display:block;font-family:'Playfair Display';font-size:1.25rem;color:#fff;margin-top:4px}
-#musicBtn{position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:var(--maroon);color:#f3d9c8;font-size:1.1rem;cursor:pointer;display:none;box-shadow:0 8px 22px rgba(54,6,20,.35)}
+#musicBtn{position:absolute;right:16px;bottom:92px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:var(--emerald);color:#f3e5c3;font-size:1.05rem;cursor:pointer;display:none;box-shadow:0 8px 22px rgba(6,63,46,.4)}
 #musicBtn.spin{animation:spin 5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* HERO */
-.hero{padding-top:84px}
-.hero h2{font-size:2.9rem;line-height:1.2;color:var(--maroon)}
-.hero .amp{font-family:'Great Vibes';color:var(--rose);font-size:2.4rem;display:block}
-.couple{display:grid;gap:18px;margin-top:34px}
-.card{background:#fff;border:1px solid #eedfd6;border-radius:20px;padding:34px 24px;box-shadow:0 14px 34px rgba(87,16,42,.07)}
-.avatar{width:104px;height:104px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:1.9rem;color:#fff;background:linear-gradient(140deg,var(--rose),var(--maroon2));border:3px solid #f3d9c8;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.card h3{font-size:1.55rem;color:var(--maroon)}
-.parents{color:var(--muted);font-size:.92rem;margin-top:6px}
-/* COUNTDOWN */
-.count{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:28px}
-.count div{background:var(--maroon);color:var(--cream);border-radius:16px;padding:16px 4px;border:1px solid rgba(201,162,75,.5)}
+/* ===== HOME ===== */
+.home-names{font-size:2.9rem;line-height:1.2;color:var(--emerald)}
+.home-names .amp{font-family:'Great Vibes';color:var(--gold);font-size:2.4rem;display:block}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+.count div{background:var(--emerald);color:var(--cream);border-radius:16px;padding:16px 4px;border:1px solid rgba(201,162,75,.55)}
 .count b{font-family:'Playfair Display';font-size:1.7rem;display:block;line-height:1.1}
-.count span{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:#e9c9bd}
-/* EVENTS */
-.events{display:grid;gap:18px;margin-top:30px}
-.event h3{font-size:1.5rem;color:var(--maroon)}
+.count span{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-soft)}
+/* ===== KARTU ===== */
+.card{background:#fff;border:1px solid #e3ddc8;border-radius:20px;padding:30px 22px;box-shadow:0 14px 34px rgba(6,63,46,.08)}
+.couple,.events{display:grid;gap:16px;margin-top:26px}
+.avatar{width:104px;height:104px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:1.9rem;color:#f3e5c3;background:linear-gradient(140deg,var(--emerald2),var(--emerald));border:3px solid var(--gold-soft);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:1.5rem;color:var(--emerald)}
+.parents{color:var(--muted);font-size:.92rem;margin-top:6px}
 .event .date{font-family:'Playfair Display';font-size:1.15rem;margin:8px 0 2px}
 .event p{color:var(--muted);font-size:.95rem}
 .event .btn{margin-top:16px}
-/* GALLERY */
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
-.gallery figure{border-radius:16px;overflow:hidden;aspect-ratio:3/4;background:linear-gradient(150deg,#e8c4c4,var(--rose) 55%,var(--maroon2));display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-family:'Great Vibes';font-size:1.6rem}
-.gallery figure:nth-child(3n){aspect-ratio:3/4;background:linear-gradient(150deg,#f3d9c8,var(--gold) 60%,#8a6420)}
+/* ===== GALERI ===== */
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+.gallery figure{border-radius:16px;overflow:hidden;aspect-ratio:3/4;background:linear-gradient(150deg,var(--emerald2),var(--emerald) 70%);display:flex;align-items:center;justify-content:center;color:var(--gold-soft);font-family:'Great Vibes';font-size:1.6rem;border:1px solid rgba(201,162,75,.45)}
+.gallery figure:nth-child(3n){background:linear-gradient(150deg,#d9b45f,var(--gold) 55%,#8a6420);color:#fff8e7}
 .gallery img{width:100%;height:100%;object-fit:cover;display:block}
-/* FORMS */
-form{display:grid;gap:12px;margin-top:26px;text-align:left}
-label{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rose-dark)}
-input,select,textarea{width:100%;padding:13px 16px;border:1px solid #e5d2c8;border-radius:14px;background:#fff;font-family:'Jost';font-size:1rem;color:var(--ink)}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);border-color:transparent}
-.wishes{margin-top:26px;display:grid;gap:12px;text-align:left}
-.wish{background:#fff;border:1px solid #eedfd6;border-radius:16px;padding:16px 18px}
-.wish b{color:var(--maroon)}
+/* ===== FORM ===== */
+form{display:grid;gap:12px;margin-top:24px;text-align:left}
+label{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--emerald2)}
+input,select,textarea{width:100%;padding:13px 16px;border:1px solid #ddd6bd;border-radius:14px;background:#fff;font-family:'Jost';font-size:1rem;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.wishes{margin-top:24px;display:grid;gap:12px;text-align:left}
+.wish{background:#fff;border:1px solid #e3ddc8;border-radius:16px;padding:16px 18px}
+.wish b{color:var(--emerald)}
 .wish p{color:var(--muted);font-size:.94rem}
-/* AMPLOP */
-.bank{margin-top:18px}
-.bank .num{font-family:'Playfair Display';font-size:1.45rem;letter-spacing:.06em;color:var(--maroon);margin:6px 0}
-footer{background:var(--maroon);color:#e9d5cf;text-align:center;padding:64px 24px 84px}
-footer h2{color:#fff;font-size:2.3rem}
-.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);background:var(--maroon);color:var(--cream);padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.35s;z-index:60;font-size:.9rem;border:1px solid var(--gold)}
+/* ===== AMPLOP & PENUTUP ===== */
+.bank{margin-top:16px}
+.bank .num{font-family:'Playfair Display';font-size:1.45rem;letter-spacing:.06em;color:var(--emerald);margin:6px 0}
+.closing{margin-top:34px;background:radial-gradient(120% 100% at 50% 0%,var(--emerald2),var(--emerald) 75%);color:#d8e6dc;border-radius:20px;padding:38px 24px;border:1px solid rgba(201,162,75,.55)}
+.closing h2{color:#fff;font-size:2.2rem}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--emerald);color:var(--cream);padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.35s;z-index:60;font-size:.9rem;border:1px solid var(--gold);max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(min-width:640px){.couple,.events{grid-template-columns:1fr 1fr}.gallery{grid-template-columns:repeat(3,1fr)}#cover h1{font-size:3.4rem}}
 </style>
 </head>
-<body class="locked">
+<body>
+<div id="app">
 
 <!-- ============ COVER ============ -->
 <div id="cover">
-  <p class="eyebrow" style="color:#e9c9bd">The Wedding Of</p>
+  <p class="eyebrow" style="color:var(--gold-soft)">The Wedding Of</p>
   <div class="initials" id="coverInitials">A &amp; B</div>
   <h1><span id="coverGroom">Nama Pria</span><span class="amp">&amp;</span><span id="coverBride">Nama Wanita</span></h1>
   <p id="coverDate" style="margin-top:14px;letter-spacing:.2em">00 . 00 . 0000</p>
   <p class="guest">Kepada Yth. Bapak/Ibu/Saudara/i<b id="guestName">Tamu Undangan</b></p>
-  <button class="btn" id="openBtn" style="margin-top:18px">✉ Buka Undangan</button>
+  <button class="btn gold" id="openBtn" style="margin-top:18px">✉ Buka Undangan</button>
 </div>
 <button id="musicBtn" title="Musik">♪</button>
 
-<main>
-  <!-- PEMBUKA -->
-  <section class="hero reveal">
+<!-- ============ HALAMAN: HOME ============ -->
+<section class="page active" data-page="home">
+  <div class="inner">
     <p class="eyebrow">Assalamu'alaikum Warahmatullahi Wabarakatuh</p>
     <div class="divider"><span>◆</span></div>
     <p>Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:</p>
-    <div class="couple">
-      <div class="card">
-        <div class="avatar" id="groomAvatar">P</div>
-        <h3 id="groomName">Nama Pria</h3>
-        <p class="parents" id="groomParents">Putra dari Bapak … &amp; Ibu …</p>
-      </div>
-      <div class="card">
-        <div class="avatar" id="brideAvatar">W</div>
-        <h3 id="brideName">Nama Wanita</h3>
-        <p class="parents" id="brideParents">Putri dari Bapak … &amp; Ibu …</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- COUNTDOWN -->
-  <section class="reveal">
-    <p class="eyebrow">Menghitung Hari</p>
-    <h2 style="font-size:2rem;color:var(--maroon);margin-top:8px">Menuju Hari Bahagia</h2>
+    <h2 class="home-names" style="margin-top:26px"><span id="homeGroom">Nama Pria</span><span class="amp">&amp;</span><span id="homeBride">Nama Wanita</span></h2>
+    <p id="homeDate" style="letter-spacing:.2em;margin-top:14px">00 . 00 . 0000</p>
     <div class="divider"><span>◆</span></div>
+    <p class="eyebrow">Menghitung Hari</p>
     <div class="count">
       <div><b id="cdD">0</b><span>Hari</span></div>
       <div><b id="cdH">0</b><span>Jam</span></div>
       <div><b id="cdM">0</b><span>Menit</span></div>
       <div><b id="cdS">0</b><span>Detik</span></div>
     </div>
-  </section>
+    <p style="color:var(--muted);margin-top:26px;font-size:.9rem">Ketuk menu di bawah atau geser untuk berpindah halaman.</p>
+  </div>
+</section>
 
-  <!-- ACARA -->
-  <section class="reveal">
+<!-- ============ HALAMAN: MEMPELAI ============ -->
+<section class="page" data-page="mempelai">
+  <div class="inner">
+    <p class="eyebrow">Mempelai</p>
+    <h2>Putra &amp; Putri</h2>
+    <div class="divider"><span>◆</span></div>
+    <div class="couple">
+      <div class="card">
+        <div class="avatar" id="groomAvatar">P</div>
+        <h3 id="groomName">Nama Pria</h3>
+        <p class="parents" id="groomParents">Putra dari Bapak … &amp; Ibu …</p>
+      </div>
+      <p class="script" style="font-size:2.2rem;color:var(--gold)">&amp;</p>
+      <div class="card">
+        <div class="avatar" id="brideAvatar">W</div>
+        <h3 id="brideName">Nama Wanita</h3>
+        <p class="parents" id="brideParents">Putri dari Bapak … &amp; Ibu …</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HALAMAN: ACARA ============ -->
+<section class="page" data-page="acara">
+  <div class="inner">
     <p class="eyebrow">Waktu &amp; Tempat</p>
-    <h2 style="font-size:2rem;color:var(--maroon);margin-top:8px">Detail Acara</h2>
+    <h2>Detail Acara</h2>
     <div class="divider"><span>◆</span></div>
     <div class="events" id="events"></div>
-  </section>
+  </div>
+</section>
 
-  <!-- GALERI -->
-  <section class="reveal">
+<!-- ============ HALAMAN: GALERI ============ -->
+<section class="page" data-page="galeri">
+  <div class="inner">
     <p class="eyebrow">Galeri</p>
-    <h2 style="font-size:2rem;color:var(--maroon);margin-top:8px">Momen Kami</h2>
+    <h2>Momen Kami</h2>
     <div class="divider"><span>◆</span></div>
     <div class="gallery" id="gallery"></div>
-  </section>
+  </div>
+</section>
 
-  <!-- RSVP -->
-  <section class="reveal">
+<!-- ============ HALAMAN: RSVP & UCAPAN ============ -->
+<section class="page" data-page="rsvp">
+  <div class="inner">
     <p class="eyebrow">Konfirmasi Kehadiran</p>
-    <h2 style="font-size:2rem;color:var(--maroon);margin-top:8px">RSVP</h2>
+    <h2>RSVP</h2>
     <div class="divider"><span>◆</span></div>
     <form id="rsvpForm">
       <div><label>Nama</label><input id="rsvpName" required placeholder="Nama kamu"></div>
@@ -159,40 +187,50 @@ footer h2{color:#fff;font-size:2.3rem}
         </select></div>
       <div><label>Jumlah Tamu</label>
         <select id="rsvpCount"><option>1 orang</option><option>2 orang</option><option>3 orang</option><option>4 orang</option></select></div>
-      <button class="btn rose" type="submit">Kirim RSVP</button>
+      <button class="btn" type="submit">Kirim RSVP</button>
       <button class="btn ghost" type="button" id="rsvpWa">Kirim via WhatsApp</button>
     </form>
-  </section>
-
-  <!-- UCAPAN -->
-  <section class="reveal">
+    <div class="divider" style="margin-top:38px"><span>◆</span></div>
     <p class="eyebrow">Doa &amp; Ucapan</p>
-    <h2 style="font-size:2rem;color:var(--maroon);margin-top:8px">Kirim Ucapan</h2>
-    <div class="divider"><span>◆</span></div>
+    <h2>Kirim Ucapan</h2>
     <form id="wishForm">
       <div><label>Nama</label><input id="wishName" required placeholder="Nama kamu"></div>
       <div><label>Ucapan</label><textarea id="wishText" rows="3" required placeholder="Tulis doa terbaikmu…"></textarea></div>
-      <button class="btn" type="submit">Kirim Ucapan</button>
+      <button class="btn gold" type="submit">Kirim Ucapan</button>
     </form>
     <div class="wishes" id="wishes"></div>
-  </section>
+  </div>
+</section>
 
-  <!-- AMPLOP DIGITAL -->
-  <section class="reveal">
+<!-- ============ HALAMAN: AMPLOP & PENUTUP ============ -->
+<section class="page" data-page="amplop">
+  <div class="inner">
     <p class="eyebrow">Tanda Kasih</p>
-    <h2 style="font-size:2rem;color:var(--maroon);margin-top:8px">Amplop Digital</h2>
+    <h2>Amplop Digital</h2>
     <div class="divider"><span>◆</span></div>
     <p>Doa restu Anda adalah hadiah terindah. Namun bila berkenan memberi tanda kasih, kami sediakan:</p>
     <div id="banks"></div>
-  </section>
-</main>
+    <div class="closing">
+      <p class="eyebrow" style="color:var(--gold-soft)">Kami yang berbahagia</p>
+      <h2 id="footNames">Nama Pria &amp; Nama Wanita</h2>
+      <div class="divider"><span>◆</span></div>
+      <p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
+    </div>
+  </div>
+</section>
 
-<footer>
-  <p class="eyebrow" style="color:#e9c9bd">Kami yang berbahagia</p>
-  <h2 id="footNames">Nama Pria &amp; Nama Wanita</h2>
-  <div class="divider"><span>◆</span></div>
-  <p style="max-width:480px;margin:0 auto">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
-</footer>
+<div id="pageDots"></div>
+
+<!-- ============ BOTTOM NAV ============ -->
+<nav id="bottomNav">
+  <button data-go="home" class="active"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button data-go="mempelai"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="10" r="5"/></svg>Mempelai</button>
+  <button data-go="acara"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Acara</button>
+  <button data-go="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg>Galeri</button>
+  <button data-go="rsvp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3-6.2"/><path d="M21 4v5h-5"/></svg>RSVP</button>
+  <button data-go="amplop"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>Amplop</button>
+</nav>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -200,6 +238,8 @@ footer h2{color:#fff;font-size:2.3rem}
    GANTI SEMUA DATA UNDANGAN DI BLOK CONFIG INI SAJA
    Kosongkan foto/musik ("") bila belum ada, tampil placeholder.
    Nama tamu bisa dari link: ?to=Nama+Tamu
+   Data juga bisa diisi lewat spreadsheet (API di bawah); bila
+   spreadsheet sudah diisi, datanya menimpa CONFIG contoh ini.
    ================================================================ */
 const CONFIG = {
   groom: { name: "Nama Pria",      parents: "Putra dari Bapak Nama Ayah & Ibu Nama Ibu",   photo: "" },
@@ -240,10 +280,14 @@ function render(){
   document.title = "Undangan " + first(CFG.groom.name) + " & " + first(CFG.bride.name);
   $("coverGroom").textContent = first(CFG.groom.name);
   $("coverBride").textContent = first(CFG.bride.name);
+  $("homeGroom").textContent = first(CFG.groom.name);
+  $("homeBride").textContent = first(CFG.bride.name);
   $("coverInitials").textContent = initial(CFG.groom.name) + " & " + initial(CFG.bride.name);
   wd = new Date(CFG.weddingDateISO);
-  if (!isNaN(wd)) $("coverDate").textContent =
-    wd.toLocaleDateString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric"}).replaceAll("/"," . ");
+  if (!isNaN(wd)) {
+    const d = wd.toLocaleDateString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric"}).replaceAll("/"," . ");
+    $("coverDate").textContent = d; $("homeDate").textContent = d;
+  }
   [["groom",CFG.groom],["bride",CFG.bride]].forEach(([prefix,p])=>{
     $(prefix+"Name").textContent = p.name;
     $(prefix+"Parents").textContent = p.parents;
@@ -303,10 +347,49 @@ function tick(){
 }
 tick(); setInterval(tick, 1000);
 
+/* ===== NAVIGASI HALAMAN (klik / geser, bukan scroll panjang) ===== */
+const pages = [...document.querySelectorAll(".page")];
+const navBtns = [...document.querySelectorAll("#bottomNav button")];
+let current = 0, opened = false;
+$("pageDots").innerHTML = pages.map((_,i)=>'<i'+(i===0?' class="on"':'')+'></i>').join("");
+const dots = [...document.querySelectorAll("#pageDots i")];
+function goTo(i){
+  if (!opened || i === current || i < 0 || i >= pages.length) return;
+  const dir = i > current ? 1 : -1;
+  pages[current].classList.remove("active");
+  const next = pages[i];
+  next.classList.toggle("from-left", dir < 0);
+  next.scrollTop = 0;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>next.classList.add("active")));
+  navBtns.forEach((b,j)=>b.classList.toggle("active", j===i));
+  dots.forEach((d,j)=>d.classList.toggle("on", j===i));
+  current = i;
+  history.replaceState(null, "", location.pathname + location.search + "#" + next.dataset.page);
+}
+navBtns.forEach((b,i)=>b.addEventListener("click", ()=>goTo(i)));
+let touchX = null, touchY = null;
+$("app").addEventListener("touchstart", e=>{
+  touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+}, {passive:true});
+$("app").addEventListener("touchend", e=>{
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  touchX = touchY = null;
+  if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.6)
+    goTo(current + (dx < 0 ? 1 : -1));
+}, {passive:true});
+document.addEventListener("keydown", e=>{
+  if (e.key === "ArrowRight") goTo(current + 1);
+  if (e.key === "ArrowLeft") goTo(current - 1);
+});
+
 let audio = null;
 $("openBtn").addEventListener("click", () => {
+  opened = true;
   $("cover").classList.add("open");
-  document.body.classList.remove("locked");
+  const start = pages.findIndex(p => p.dataset.page === location.hash.slice(1));
+  if (start > 0) goTo(start);
   if (CFG.music) {
     audio = new Audio(CFG.music); audio.loop = true;
     audio.play().catch(()=>{});
@@ -315,11 +398,6 @@ $("openBtn").addEventListener("click", () => {
       else { audio.pause(); mb.classList.remove("spin"); } };
   }
 });
-
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
-}), { threshold: .12 });
-document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
 function rsvpWa(){
   const msg = "Halo, saya *"+$("rsvpName").value+"*.\nKonfirmasi kehadiran undangan "+
