@@ -54,9 +54,22 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 #cover .amp{font-family:'Great Vibes';color:var(--gold-soft);font-size:2.2rem;display:block;margin:2px 0}
 #cover .guest{margin:26px 0 6px;font-size:.9rem;color:#d8e6dc}
 #cover .guest b{display:block;font-family:'Playfair Display';font-size:1.25rem;color:#fff;margin-top:4px}
-#musicBtn{position:absolute;right:16px;bottom:92px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:var(--emerald);color:#f3e5c3;font-size:1.05rem;cursor:pointer;display:none;box-shadow:0 8px 22px rgba(6,63,46,.4)}
-#musicBtn.spin{animation:spin 5s linear infinite}
+/* ===== TOMBOL MUSIK: DISC VINYL BERPUTAR ===== */
+#musicBtn{position:absolute;right:16px;bottom:92px;z-index:40;width:54px;height:54px;border-radius:50%;border:none;background:none;padding:0;cursor:pointer;display:none;filter:drop-shadow(0 8px 18px rgba(6,63,46,.45))}
+#musicBtn .disc{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(201,162,75,.8);
+  background:
+    radial-gradient(circle at 50% 50%, #f3e5c3 0 4px, var(--gold) 4px 11px, rgba(201,162,75,.0) 11px),
+    repeating-radial-gradient(circle at 50% 50%, #10231b 0 2px, #1d3a2d 2px 4px);
+  animation:spin 4s linear infinite;animation-play-state:paused}
+#musicBtn .disc::before{content:"♪";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--emerald);font-size:.95rem}
+#musicBtn .disc::after{content:"";position:absolute;inset:5px;border-radius:50%;
+  background:conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.28) 28deg, transparent 62deg, transparent 180deg, rgba(255,255,255,.16) 208deg, transparent 242deg)}
+#musicBtn.playing .disc{animation-play-state:running}
+#musicBtn .badge{position:absolute;right:-3px;bottom:-3px;width:21px;height:21px;border-radius:50%;background:linear-gradient(135deg,#d9b45f,var(--gold));color:var(--emerald);border:1.5px solid var(--cream);display:flex;align-items:center;justify-content:center;font-size:.58rem;line-height:1;z-index:2}
+#musicBtn:active{transform:scale(.94)}
 @keyframes spin{to{transform:rotate(360deg)}}
+.music-credit{margin-top:18px;font-size:.68rem;color:var(--muted);text-align:center}
+.music-credit a{color:var(--muted)}
 /* ===== HOME ===== */
 .home-names{font-size:2.9rem;line-height:1.2;color:var(--emerald)}
 .home-names .amp{font-family:'Great Vibes';color:var(--gold);font-size:2.4rem;display:block}
@@ -109,7 +122,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   <p class="guest">Kepada Yth. Bapak/Ibu/Saudara/i<b id="guestName">Tamu Undangan</b></p>
   <button class="btn gold" id="openBtn" style="margin-top:18px">✉ Buka Undangan</button>
 </div>
-<button id="musicBtn" title="Musik">♪</button>
+<button id="musicBtn" type="button" title="Putar / jeda musik" aria-label="Putar atau jeda musik" aria-pressed="false"><span class="disc"></span><span class="badge" id="musicBadge">▶</span></button>
 
 <!-- ============ HALAMAN: HOME ============ -->
 <section class="page active" data-page="home">
@@ -216,6 +229,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
       <div class="divider"><span>◆</span></div>
       <p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
     </div>
+    <p class="music-credit" id="musicCredit">Musik: “Gymnopédie No. 1” — Erik Satie, dimainkan Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>
   </div>
 </section>
 
@@ -254,7 +268,7 @@ const CONFIG = {
       maps: "https://maps.google.com/?q=contoh+lokasi" }
   ],
   gallery: ["", "", "", "", "", ""],          // isi URL foto, kosong = placeholder
-  music: "",                                   // URL file mp3, kosong = tanpa musik
+  music: "",                                   // URL file mp3; kosong = lagu bawaan (Gymnopédie No. 1, CC BY)
   whatsapp: "6281234567890",                   // nomor WA penerima RSVP
   banks: [
     { bank: "BCA", number: "1234567890", holder: "a.n. Nama Pria" },
@@ -335,7 +349,7 @@ async function apiPost(action, data){
   return r.json();
 }
 fetch(API_URL + "?api=undangan_data").then(r=>r.json()).then(res=>{
-  if (res && res.success && res.configured && res.data){ mergeData(res.data); render(); }
+  if (res && res.success && res.configured && res.data){ mergeData(res.data); render(); syncMusic(); }
 }).catch(()=>{ /* fallback CONFIG contoh */ });
 
 function tick(){
@@ -384,19 +398,50 @@ document.addEventListener("keydown", e=>{
   if (e.key === "ArrowLeft") goTo(current - 1);
 });
 
-let audio = null;
+/* ===== MUSIK: disc berputar saat playing, berhenti saat pause =====
+   Prioritas sumber: spreadsheet/CONFIG (CFG.music). Bila kosong,
+   lagu bawaan instrumental romantis bebas lisensi CC BY 3.0 dari
+   Wikimedia Commons (bukan dari situs referensi). */
+const DEFAULT_MUSIC = "https://upload.wikimedia.org/wikipedia/commons/2/2a/Gymnopedie_No._1_%28ISRC_USUAN1100787%29.mp3";
+let audio = null, musicSrc = "";
+function musicUrl(){ return CFG.music || DEFAULT_MUSIC; }
+function updateMusicUI(){
+  const playing = !!(audio && !audio.paused && !audio.ended);
+  $("musicBtn").classList.toggle("playing", playing);
+  $("musicBtn").setAttribute("aria-pressed", playing ? "true" : "false");
+  $("musicBadge").textContent = playing ? "❚❚" : "▶";
+  $("musicCredit").style.display = CFG.music ? "none" : "";
+}
+function syncMusic(){
+  updateMusicUI();
+  if (!opened) return;
+  const url = musicUrl();
+  if (audio && musicSrc === url) return;
+  const wasPlaying = audio ? !audio.paused : true;
+  if (audio) audio.pause();
+  musicSrc = url;
+  audio = new Audio(url);
+  audio.loop = true; audio.volume = 0.55; audio.preload = "auto";
+  audio.addEventListener("play", updateMusicUI);
+  audio.addEventListener("pause", updateMusicUI);
+  audio.addEventListener("ended", updateMusicUI);
+  audio.addEventListener("error", ()=>{ updateMusicUI(); toast("Musik belum bisa diputar."); });
+  $("musicBtn").style.display = "block";
+  if (wasPlaying) audio.play().catch(updateMusicUI);
+  updateMusicUI();
+}
+updateMusicUI();
+$("musicBtn").addEventListener("click", () => {
+  if (!audio) { syncMusic(); return; }
+  if (audio.paused) audio.play().catch(()=>{ updateMusicUI(); toast("Musik belum bisa diputar."); });
+  else audio.pause();
+});
 $("openBtn").addEventListener("click", () => {
   opened = true;
   $("cover").classList.add("open");
   const start = pages.findIndex(p => p.dataset.page === location.hash.slice(1));
   if (start > 0) goTo(start);
-  if (CFG.music) {
-    audio = new Audio(CFG.music); audio.loop = true;
-    audio.play().catch(()=>{});
-    const mb = $("musicBtn"); mb.style.display="block"; mb.classList.add("spin");
-    mb.onclick = () => { if (audio.paused){ audio.play(); mb.classList.add("spin"); }
-      else { audio.pause(); mb.classList.remove("spin"); } };
-  }
+  syncMusic();   // autoplay mulai dari ketukan Buka Undangan ini
 });
 
 function rsvpWa(){
