@@ -1,0 +1,26 @@
+key,value
+groom_name,Nama Pria
+groom_parents,Putra dari Bapak Nama Ayah & Ibu Nama Ibu
+groom_photo,
+bride_name,Nama Wanita
+bride_parents,Putri dari Bapak Nama Ayah & Ibu Nama Ibu
+bride_photo,
+wedding_date_iso,2027-06-20T09:00:00+07:00
+akad_date,"Minggu, 20 Juni 2027"
+akad_time,09.00 WIB - selesai
+akad_place,Nama Gedung / Rumah
+akad_address,"Jl. Contoh No. 1, Kota"
+akad_maps,https://maps.google.com/?q=contoh+lokasi
+resepsi_date,"Minggu, 20 Juni 2027"
+resepsi_time,11.00 - 13.00 WIB
+resepsi_place,Nama Gedung / Rumah
+resepsi_address,"Jl. Contoh No. 1, Kota"
+resepsi_maps,https://maps.google.com/?q=contoh+lokasi
+whatsapp_rsvp,6281234567890
+music_url,
+bank1_name,BCA
+bank1_number,1234567890
+bank1_holder,a.n. Nama Pria
+bank2_name,DANA
+bank2_number,081234567890
+bank2_holder,a.n. Nama Wanita
