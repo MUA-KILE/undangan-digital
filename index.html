@@ -121,7 +121,8 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 .love-photo{border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(150deg,var(--emerald2),var(--emerald) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gold-soft);border:1px solid rgba(201,162,75,.45);margin-bottom:16px}
 .love-photo .script{font-size:1.7rem;line-height:1.1}
 .love-photo small{letter-spacing:.3em;text-transform:uppercase;font-size:.6rem;opacity:.85}
-.love-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.love-photo:has(img){aspect-ratio:auto;background:transparent;border:none;overflow:visible}
+.love-photo img{width:auto;max-width:100%;height:auto;max-height:85vh;object-fit:contain;display:block;margin:0 auto;border-radius:16px;border:1px solid rgba(201,162,75,.45)}
 .love-item h3{font-size:1.3rem;color:var(--emerald)}
 .love-item p{color:#43564b;font-size:.97rem;margin-top:10px}
 .love-item p em{color:var(--emerald2)}
