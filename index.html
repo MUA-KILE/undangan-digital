@@ -352,7 +352,7 @@ const driveImg = u => { const m=String(u||"").match(/drive\.google\.com\/(?:file
    ubah jadi unduhan langsung (file harus dibagikan "siapa saja yang
    memiliki link"). Pertahanan bila backend/CONFIG masih memberi link mentah. */
 const driveAudio = u => { const m=String(u||"").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/i);
-  return m ? "https://drive.google.com/uc?export=download&id="+m[1] : u; };
+  return m ? "https://drive.usercontent.google.com/download?id="+m[1]+"&export=download" : u; };
 const esc = v => String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;")
   .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 let CFG = JSON.parse(JSON.stringify(CONFIG));
@@ -478,9 +478,20 @@ document.addEventListener("keydown", e=>{
    Wikimedia Commons (bukan dari situs referensi). */
 const DEFAULT_MUSIC = "https://upload.wikimedia.org/wikipedia/commons/2/2a/Gymnopedie_No._1_%28ISRC_USUAN1100787%29.mp3";
 let audio = null, musicSrc = "", musicStartApplied = null;
+let musicCandidates = [], musicIdx = 0, musicWantPlay = false, musicFailed = false;
+function driveId(u){ const m=String(u||"").match(/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)|drive\.usercontent\.google\.com\/download\?(?:[^#]*&)?id=)([\w-]{10,})/i); return m ? m[1] : ""; }
 function musicUrl(){ return driveAudio(CFG.music) || DEFAULT_MUSIC; }
-/* Detik mulai musik dari spreadsheet (musik_mulai_detik) / CONFIG:
-   angka detik (45, "45,5") atau "menit:detik" ("1:23"). */
+/* Endpoint Drive bergantian bila satu gagal di browser tamu:
+   usercontent (langsung audio/mpeg + range) -> uc export=open -> docs uc. */
+function buildMusicCandidates(){
+  const id = driveId(CFG.music);
+  if (id) return [
+    "https://drive.usercontent.google.com/download?id="+id+"&export=download",
+    "https://drive.google.com/uc?export=open&id="+id,
+    "https://docs.google.com/uc?export=download&id="+id
+  ];
+  return [musicUrl()];
+}
 function musicStartSec(){
   const v = CFG.musicStart;
   if (typeof v === "number") return isFinite(v) && v > 0 ? v : 0;
@@ -489,16 +500,17 @@ function musicStartSec(){
   const sec = m ? (+m[1]) * 60 + parseFloat(m[2]) : parseFloat(text);
   return isFinite(sec) && sec > 0 ? sec : 0;
 }
-/* Lompat ke detik mulai; tunggu metadata bila belum siap.
-   Bila detik mulai >= durasi lagu, mulai dari 0 agar tidak loop kosong. */
+/* Seek HANYA setelah metadata siap; sebelum itu currentTime bisa
+   memicu error/abort di sebagian browser. */
 function seekMusicStart(a){
   const start = musicStartSec();
   const apply = () => {
+    if (a.readyState < 1) return;
     try { a.currentTime = (isFinite(a.duration) && a.duration > 0 && start >= a.duration) ? 0 : start; }
     catch(e){}
   };
-  apply();
-  if (a.readyState < 1) a.addEventListener("loadedmetadata", apply, { once: true });
+  if (a.readyState >= 1) apply();
+  else a.addEventListener("loadedmetadata", apply, { once: true });
 }
 function updateMusicUI(){
   const playing = !!(audio && !audio.paused && !audio.ended);
@@ -507,44 +519,91 @@ function updateMusicUI(){
   $("musicBadge").textContent = playing ? "❚❚" : "▶";
   $("musicCredit").style.display = CFG.music ? "none" : "";
 }
+function tryNextMusicCandidate(){
+  if (musicIdx + 1 < musicCandidates.length) {
+    musicIdx++;
+    createMusicAudio();
+    return true;
+  }
+  if (!musicFailed) { musicFailed = true; toast("Musik belum bisa diputar."); }
+  updateMusicUI();
+  return false;
+}
+function playMusic(){
+  if (!audio) return;
+  const a = audio;
+  const attempt = () => {
+    if (audio !== a || !musicWantPlay) return;
+    const p = a.play();
+    if (p && p.catch) p.catch(err => {
+      /* Autoplay ditolak / play terputus bukan kegagalan sumber:
+         jangan ganti endpoint, jangan toast; tamu ketuk disc. */
+      if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) { updateMusicUI(); return; }
+      if (audio === a && musicWantPlay) tryNextMusicCandidate();
+    });
+  };
+  /* Tunggu canplay dulu bila data belum siap, baru play (sekali retry
+     otomatis lewat kandidat berikutnya bila tetap gagal). */
+  if (a.readyState >= 3) attempt();
+  else {
+    let done = false;
+    const go = () => { if (!done) { done = true; attempt(); } };
+    a.addEventListener("canplay", go, { once: true });
+    setTimeout(go, 4000);
+  }
+}
+function createMusicAudio(){
+  const url = musicCandidates[musicIdx];
+  musicSrc = url;
+  musicStartApplied = musicStartSec();
+  const a = new Audio();
+  audio = a;
+  a.loop = false; a.volume = 0.55; a.preload = "metadata";
+  a.src = url;
+  a.addEventListener("play", updateMusicUI);
+  a.addEventListener("pause", updateMusicUI);
+  a.addEventListener("loadedmetadata", () => { seekMusicStart(a); });
+  a.addEventListener("ended", () => {
+    if (audio !== a) return;
+    seekMusicStart(a);
+    musicWantPlay = true;
+    playMusic();
+  });
+  a.addEventListener("error", () => {
+    if (audio !== a) return;
+    if (musicWantPlay) tryNextMusicCandidate(); else updateMusicUI();
+  }, true);
+  a.load();
+  $("musicBtn").style.display = "block";
+  if (musicWantPlay) playMusic();
+  updateMusicUI();
+}
 function syncMusic(){
   updateMusicUI();
   if (!opened) return;
-  const url = musicUrl();
-  if (audio && musicSrc === url) {
-    /* Data spreadsheet tiba belakangan: detik mulai berubah dan lagu
-       masih di bagian sebelum detik itu -> lompat ke sana. */
+  const candidates = buildMusicCandidates();
+  if (audio && candidates.join("|") === musicCandidates.join("|")) {
     if (musicStartApplied !== musicStartSec()) {
       musicStartApplied = musicStartSec();
       if (audio.currentTime < musicStartApplied) seekMusicStart(audio);
     }
     return;
   }
-  const wasPlaying = audio ? !audio.paused : true;
   if (audio) audio.pause();
-  musicSrc = url;
-  musicStartApplied = musicStartSec();
-  audio = new Audio(url);
-  /* loop manual lewat "ended" agar kembali ke detik mulai, bukan 0 */
-  audio.loop = false; audio.volume = 0.55; audio.preload = "auto";
-  seekMusicStart(audio);   // play pertama mulai dari detik yang diatur
-  audio.addEventListener("play", updateMusicUI);
-  audio.addEventListener("pause", updateMusicUI);
-  audio.addEventListener("ended", () => {
-    seekMusicStart(audio);
-    audio.play().catch(updateMusicUI);
-    updateMusicUI();
-  });
-  audio.addEventListener("error", ()=>{ updateMusicUI(); toast("Musik belum bisa diputar."); });
-  $("musicBtn").style.display = "block";
-  if (wasPlaying) audio.play().catch(updateMusicUI);
-  updateMusicUI();
+  musicCandidates = candidates;
+  musicIdx = 0;
+  musicFailed = false;
+  musicWantPlay = true;
+  createMusicAudio();
 }
 updateMusicUI();
 $("musicBtn").addEventListener("click", () => {
   if (!audio) { syncMusic(); return; }
-  if (audio.paused) audio.play().catch(()=>{ updateMusicUI(); toast("Musik belum bisa diputar."); });
-  else audio.pause();
+  if (audio.paused) {
+    musicWantPlay = true;
+    if (musicFailed) { musicFailed = false; musicIdx = 0; createMusicAudio(); }
+    else playMusic();
+  } else { musicWantPlay = false; audio.pause(); }
 });
 $("openBtn").addEventListener("click", () => {
   opened = true;
