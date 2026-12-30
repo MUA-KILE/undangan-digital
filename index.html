@@ -325,8 +325,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
    spreadsheet sudah diisi, datanya menimpa CONFIG contoh ini.
    ================================================================ */
 const CONFIG = {
-  groom: { name: "Nama Pria",      parents: "Putra dari Bapak Nama Ayah & Ibu Nama Ibu",   photo: "" },
-  bride: { name: "Nama Wanita",    parents: "Putri dari Bapak Nama Ayah & Ibu Nama Ibu",   photo: "" },
+  groom: { name: "Nama Pria", shortName: "",      parents: "Putra dari Bapak Nama Ayah & Ibu Nama Ibu",   photo: "" },
+  bride: { name: "Nama Wanita", shortName: "",    parents: "Putri dari Bapak Nama Ayah & Ibu Nama Ibu",   photo: "" },
   weddingDateISO: "2027-06-20T09:00:00+07:00",   // tanggal utama untuk countdown
   events: [
     { title: "Akad Nikah", date: "Minggu, 20 Juni 2027", time: "09.00 WIB – selesai",
@@ -351,6 +351,7 @@ const $ = id => document.getElementById(id);
 const API_URL = "https://script.google.com/macros/s/AKfycbwiQHgq4HIKhxhjZj8uJwtcKTghoKSMEFCAwdC4AYFP1adbGhlSMR9tYa2pAFooUfOTyw/exec";
 const first = n => String(n||"").trim().split(/\s+/)[0] || "";
 const initial = n => (first(n).charAt(0) || "?").toUpperCase();
+const short = p => (p && p.shortName) || first(p && p.name);
 const driveImg = u => { const m=String(u||"").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/i);
   return m ? "https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1200" : u; };
 /* Link Drive /file/d/ID/view = halaman pratinjau, tidak bunyi di <audio>;
@@ -368,12 +369,12 @@ if (to) { $("guestName").textContent = to; $("rsvpName").value = to; $("wishName
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
 
 function render(){
-  document.title = "Undangan " + first(CFG.groom.name) + " & " + first(CFG.bride.name);
-  $("coverGroom").textContent = first(CFG.groom.name);
-  $("coverBride").textContent = first(CFG.bride.name);
-  $("homeGroom").textContent = first(CFG.groom.name);
-  $("homeBride").textContent = first(CFG.bride.name);
-  $("coverInitials").textContent = initial(CFG.groom.name) + " & " + initial(CFG.bride.name);
+  document.title = "Undangan " + short(CFG.groom) + " & " + short(CFG.bride);
+  $("coverGroom").textContent = short(CFG.groom);
+  $("coverBride").textContent = short(CFG.bride);
+  $("homeGroom").textContent = short(CFG.groom);
+  $("homeBride").textContent = short(CFG.bride);
+  $("coverInitials").textContent = initial(short(CFG.groom)) + " & " + initial(short(CFG.bride));
   wd = new Date(CFG.weddingDateISO);
   if (!isNaN(wd)) {
     const d = wd.toLocaleDateString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric"}).replaceAll("/"," . ");
@@ -384,9 +385,9 @@ function render(){
     $(prefix+"Parents").textContent = p.parents;
     const av = $(prefix+"Avatar");
     if (p.photo) av.innerHTML = '<img src="'+esc(driveImg(p.photo))+'" alt="'+esc(p.name)+'">';
-    else av.textContent = initial(p.name);
+    else av.textContent = initial(short(p));
   });
-  $("footNames").textContent = first(CFG.groom.name) + " & " + first(CFG.bride.name);
+  $("footNames").textContent = short(CFG.groom) + " & " + short(CFG.bride);
   $("events").innerHTML = (CFG.events||[]).map(e =>
     '<div class="card event"><p class="eyebrow">'+esc(e.title)+'</p>'+
     '<p class="date">'+esc(e.date)+'</p><p>'+esc(e.time)+'</p>'+
@@ -396,7 +397,7 @@ function render(){
   const gal = (CFG.gallery && CFG.gallery.length) ? CFG.gallery : CONFIG.gallery;
   $("gallery").innerHTML = gal.map((src,i) =>
     src ? '<figure><img src="'+esc(driveImg(src))+'" alt="Foto '+(i+1)+'" loading="lazy"></figure>'
-        : '<figure>'+esc(initial(CFG.groom.name))+' &amp; '+esc(initial(CFG.bride.name))+'</figure>'
+        : '<figure>'+esc(initial(short(CFG.groom)))+' &amp; '+esc(initial(short(CFG.bride)))+'</figure>'
   ).join("");
   $("banks").innerHTML = (CFG.banks||[]).map(b =>
     '<div class="card bank"><p class="eyebrow">'+esc(b.bank)+'</p>'+
