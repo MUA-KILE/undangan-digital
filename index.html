@@ -143,6 +143,27 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
 .bank .num{font-family:'Playfair Display';font-size:1.45rem;letter-spacing:.06em;color:var(--emerald);margin:6px 0}
 .closing{margin-top:34px;background:radial-gradient(120% 100% at 50% 0%,var(--emerald2),var(--emerald) 75%);color:#d8e6dc;border-radius:20px;padding:38px 24px;border:1px solid rgba(201,162,75,.55)}
 .closing h2{color:#fff;font-size:2.2rem}
+/* ===== PESAN VIDEO (tidak bisa hadir) ===== */
+.video-msg{margin-top:30px;background:radial-gradient(120% 100% at 50% 0%,var(--emerald2),var(--emerald) 75%);color:#d8e6dc;border-radius:20px;padding:30px 24px;border:1px solid rgba(201,162,75,.55)}
+.video-msg h3{color:#fff;font-size:1.45rem}
+.video-msg p{font-size:.94rem;margin:8px 0 18px}
+#videoModal{position:fixed;inset:0;z-index:70;background:rgba(4,32,23,.92);display:none;align-items:center;justify-content:center;padding:16px}
+#videoModal.open{display:flex}
+.video-box{background:var(--cream);border:1px solid var(--gold);border-radius:22px;max-width:440px;width:100%;max-height:92dvh;overflow-y:auto;padding:22px;text-align:center}
+.video-box h3{color:var(--emerald);font-size:1.35rem}
+.video-box p{color:var(--muted);font-size:.9rem;margin-top:6px}
+.video-stage{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;background:#10231b;aspect-ratio:3/4;max-height:52dvh;width:100%}
+.video-stage video{width:100%;height:100%;object-fit:cover;display:block}
+.video-stage video.mirror{transform:scaleX(-1)}
+.video-timer{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(6,63,46,.85);color:#f3e5c3;border:1px solid var(--gold);border-radius:999px;padding:4px 14px;font-size:.85rem;letter-spacing:.08em;display:none}
+.video-timer.rec{display:block}
+.video-timer.rec::before{content:"● ";color:#e5484d}
+.video-progress{height:6px;background:#e3ddc8;border-radius:99px;margin-top:12px;overflow:hidden;display:none}
+.video-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#e5484d);transition:width .15s linear}
+.video-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.video-actions .btn{padding:12px 22px}
+.video-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+.video-box form{margin-top:16px}
 .toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--emerald);color:var(--cream);padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.35s;z-index:60;font-size:.9rem;border:1px solid var(--gold);max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -367,6 +388,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
         <select id="rsvpCount"><option>1 orang</option><option>2 orang</option><option>3 orang</option><option>4 orang</option></select></div>
       <button class="btn" type="submit">Kirim RSVP</button>
     </form>
+    <div class="video-msg">
+      <p class="eyebrow" style="color:var(--gold-soft)">Tidak Bisa Hadir?</p>
+      <h3>Berikan Pesan Video</h3>
+      <p>Rekam pesan singkat 10–20 detik langsung dari kamera HP kamu. Nanti ditayangkan di slideshow acara, jadi tetap terasa hadir 🤍</p>
+      <button class="btn gold" type="button" id="videoMsgBtn">🎥 Rekam Pesan Video</button>
+    </div>
     <div class="divider" style="margin-top:38px"><span>◆</span></div>
     <p class="eyebrow">Doa &amp; Ucapan</p>
     <h2>Kirim Ucapan</h2>
@@ -409,6 +436,29 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   <button data-go="rsvp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3-6.2"/><path d="M21 4v5h-5"/></svg>RSVP</button>
   <button data-go="amplop"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>Amplop</button>
 </nav>
+</div>
+<!-- ============ MODAL PESAN VIDEO ============ -->
+<div id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+  <div class="video-box">
+    <h3 id="videoTitle">Pesan Video</h3>
+    <p id="videoHint">Kamera menyala, siap merekam 10–20 detik.</p>
+    <div class="video-stage">
+      <video id="videoPreview" playsinline muted autoplay></video>
+      <div class="video-timer" id="videoTimer">0:00 / 0:20</div>
+    </div>
+    <div class="video-progress" id="videoProgress"><i></i></div>
+    <form id="videoForm">
+      <div><label>Nama</label><input id="videoName" placeholder="Nama kamu"></div>
+      <div><label>Pesan Singkat (boleh kosong)</label><input id="videoText" maxlength="200" placeholder="Mis. Selamat ya, maaf belum bisa hadir"></div>
+    </form>
+    <div class="video-actions">
+      <button class="btn ghost" type="button" id="videoCancel">Batal</button>
+      <button class="btn gold" type="button" id="videoRecord">● Mulai Rekam</button>
+      <button class="btn ghost" type="button" id="videoRetry" style="display:none">Ulangi</button>
+      <button class="btn" type="button" id="videoSend" style="display:none">Kirim Video</button>
+    </div>
+    <input type="file" id="videoFile" accept="video/*" capture="user" style="display:none">
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -848,6 +898,197 @@ $("wishForm").addEventListener("submit", async e => {
     if (res && res.success){ $("wishText").value=""; toast("Ucapan terkirim, terima kasih ✓"); loadWishes(); }
     else toast((res && res.message) || "Ucapan belum terkirim.");
   } catch(err){ toast("Ucapan belum terkirim, coba lagi."); }
+});
+/* ===== PESAN VIDEO: rekam kamera 10-20 detik, masuk galeri
+   photobooth tanpa frame dan tampil di slideshow operator.
+   Nama terikat kode tamu bila link berkode (backend memaksa). ===== */
+const VIDEO_MIN = 10, VIDEO_MAX = 20;
+let vidStream = null, vidRecorder = null, vidChunks = [], vidBlob = null;
+let vidStart = 0, vidTick = null, vidDuration = 0, vidMusicWasPlaying = false;
+const vidPreview = () => $("videoPreview");
+function vidSetHint(t){ $("videoHint").textContent = t; }
+function vidButtons(state){
+  $("videoRecord").style.display = state === "ready" || state === "recording" ? "" : "none";
+  $("videoRetry").style.display = state === "recorded" ? "" : "none";
+  $("videoSend").style.display = state === "recorded" ? "" : "none";
+  $("videoCancel").textContent = state === "recorded" ? "Tutup" : "Batal";
+}
+function vidStopStream(){
+  if (vidStream) { vidStream.getTracks().forEach(t => t.stop()); vidStream = null; }
+}
+function vidResetPreview(){
+  const v = vidPreview();
+  if (v.dataset.blobUrl) { URL.revokeObjectURL(v.dataset.blobUrl); delete v.dataset.blobUrl; }
+  v.removeAttribute("src"); v.controls = false; v.muted = true;
+  v.classList.add("mirror");
+  v.srcObject = vidStream || null;
+  if (vidStream) v.play().catch(()=>{});
+}
+async function vidStartCamera(){
+  vidBlob = null; vidDuration = 0;
+  $("videoProgress").style.display = "none";
+  $("videoTimer").classList.remove("rec");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
+      typeof MediaRecorder === "undefined") {
+    vidSetHint("Browser ini belum bisa merekam langsung. Ketuk Mulai Rekam untuk membuka kamera HP.");
+    vidButtons("ready");
+    return;
+  }
+  try {
+    vidStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 } },
+      audio: true });
+    vidResetPreview();
+    vidSetHint("Kamera menyala. Rekam pesanmu 10–20 detik ya.");
+    vidButtons("ready");
+  } catch(e){
+    vidSetHint("Kamera tidak bisa dibuka. Izinkan kamera & mikrofon, atau ketuk Mulai Rekam untuk membuka kamera HP.");
+    vidButtons("ready");
+  }
+}
+function vidOpen(){
+  $("videoName").value = $("rsvpName").value || $("wishName").value || "";
+  if ($("rsvpName").readOnly) $("videoName").readOnly = true;
+  $("videoModal").classList.add("open");
+  vidMusicWasPlaying = !!(audio && !audio.paused);
+  if (audio && !audio.paused) audio.pause();   // musik undangan jeda dulu
+  vidStartCamera();
+}
+function vidClose(){
+  clearInterval(vidTick);
+  if (vidRecorder && vidRecorder.state !== "inactive") {
+    vidRecorder.onstop = null;
+    try { vidRecorder.stop(); } catch(e){}
+  }
+  vidRecorder = null; vidBlob = null;
+  vidStopStream();
+  vidResetPreview();
+  $("videoModal").classList.remove("open");
+  if (vidMusicWasPlaying) playMusic();
+}
+function vidPickMime(){
+  const opts = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus",
+    "video/webm", "video/mp4"];
+  if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported) {
+    for (const o of opts) if (MediaRecorder.isTypeSupported(o)) return o;
+  }
+  return "";
+}
+function vidStartRecord(){
+  if (!vidStream) { $("videoFile").click(); return; }  // fallback kamera HP
+  vidChunks = [];
+  const mime = vidPickMime();
+  try {
+    vidRecorder = new MediaRecorder(vidStream, mime
+      ? { mimeType: mime, videoBitsPerSecond: 1200000, audioBitsPerSecond: 128000 }
+      : { videoBitsPerSecond: 1200000, audioBitsPerSecond: 128000 });
+  } catch(e){ $("videoFile").click(); return; }
+  vidRecorder.ondataavailable = e => { if (e.data && e.data.size) vidChunks.push(e.data); };
+  vidRecorder.onstop = vidFinishRecord;
+  vidRecorder.start(250);
+  vidStart = Date.now();
+  vidButtons("recording");
+  $("videoTimer").classList.add("rec");
+  $("videoProgress").style.display = "block";
+  vidSetHint("Sedang merekam… tombol Selesai aktif setelah 10 detik.");
+  const btn = $("videoRecord");
+  clearInterval(vidTick);
+  vidTick = setInterval(() => {
+    const sec = (Date.now() - vidStart) / 1000;
+    $("videoTimer").textContent =
+      "0:" + String(Math.floor(sec)).padStart(2, "0") + " / 0:20";
+    $("videoProgress").firstElementChild.style.width =
+      Math.min(100, sec / VIDEO_MAX * 100) + "%";
+    if (sec >= VIDEO_MAX) { vidStopRecord(); return; }
+    if (sec >= VIDEO_MIN) { btn.disabled = false; btn.textContent = "■ Selesai"; }
+    else { btn.disabled = true; btn.textContent = "■ Selesai (" + Math.ceil(VIDEO_MIN - sec) + ")"; }
+  }, 100);
+  btn.disabled = true; btn.textContent = "■ Selesai (" + VIDEO_MIN + ")";
+}
+function vidStopRecord(){
+  clearInterval(vidTick);
+  vidDuration = Math.min(VIDEO_MAX, (Date.now() - vidStart) / 1000);
+  if (vidRecorder && vidRecorder.state !== "inactive") vidRecorder.stop();
+}
+function vidShowRecorded(){
+  vidStopStream();
+  const v = vidPreview();
+  v.srcObject = null;
+  v.classList.remove("mirror");
+  v.muted = false; v.controls = true; v.playsInline = true;
+  const url = URL.createObjectURL(vidBlob);
+  v.dataset.blobUrl = url;
+  v.src = url;
+  $("videoTimer").classList.remove("rec");
+  $("videoProgress").style.display = "none";
+  vidSetHint("Sudah direkam " + Math.round(vidDuration) + " detik. Putar untuk cek, lalu kirim ya.");
+  vidButtons("recorded");
+}
+function vidFinishRecord(){
+  const type = (vidRecorder && vidRecorder.mimeType) || "video/webm";
+  vidBlob = new Blob(vidChunks, { type: type.split(";")[0] });
+  vidRecorder = null;
+  if (!vidBlob.size) { vidSetHint("Rekaman kosong, coba lagi ya."); vidStartCamera(); return; }
+  vidShowRecorded();
+}
+$("videoFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  const probe = document.createElement("video");
+  probe.preload = "metadata";
+  probe.onloadedmetadata = () => {
+    const d = probe.duration;
+    URL.revokeObjectURL(probe.src);
+    if (!isFinite(d) || d < VIDEO_MIN - 1 || d > VIDEO_MAX + 1) {
+      vidSetHint("Video harus 10–20 detik (video ini " +
+        (isFinite(d) ? Math.round(d) : "?") + " detik). Rekam lagi ya.");
+      return;
+    }
+    vidBlob = f; vidDuration = d;
+    vidShowRecorded();
+  };
+  probe.onerror = () => vidSetHint("Video tidak bisa dibaca, coba lagi ya.");
+  probe.src = URL.createObjectURL(f);
+});
+$("videoMsgBtn").addEventListener("click", vidOpen);
+$("videoCancel").addEventListener("click", vidClose);
+$("videoModal").addEventListener("click", e => {
+  if (e.target === $("videoModal") && !(vidRecorder && vidRecorder.state === "recording")) vidClose();
+});
+$("videoRecord").addEventListener("click", () => {
+  if (vidRecorder && vidRecorder.state === "recording") vidStopRecord();
+  else vidStartRecord();
+});
+$("videoRetry").addEventListener("click", () => { vidBlob = null; vidStartCamera(); });
+$("videoSend").addEventListener("click", async () => {
+  if (!vidBlob) return;
+  const nama = $("videoName").value.trim();
+  if (nama.length < 2 && !guestCode) { vidSetHint("Isi nama dulu ya."); return; }
+  const btn = $("videoSend");
+  btn.disabled = true; btn.textContent = "Mengirim…";
+  try {
+    const base64 = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(vidBlob);
+    });
+    const out = await apiPost("photobooth_video_upload", {
+      nama, pesan: $("videoText").value.trim(),
+      kode: guestCode || undefined,
+      durasi: Math.round(vidDuration * 10) / 10,
+      mime_type: (vidBlob.type || "video/webm").split(";")[0],
+      base64 });
+    if (!out || !out.success) throw new Error((out && out.message) || "Gagal mengirim.");
+    $("rsvpAttend").value = "Berhalangan";
+    vidClose();
+    toast("Pesan video terkirim, terima kasih 🤍");
+  } catch(err){
+    vidSetHint((err && err.message) || "Video belum terkirim, coba lagi ya.");
+  } finally {
+    btn.disabled = false; btn.textContent = "Kirim Video";
+  }
 });
 </script>
 </body>
