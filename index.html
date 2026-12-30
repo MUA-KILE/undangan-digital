@@ -348,6 +348,11 @@ const first = n => String(n||"").trim().split(/\s+/)[0] || "";
 const initial = n => (first(n).charAt(0) || "?").toUpperCase();
 const driveImg = u => { const m=String(u||"").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/i);
   return m ? "https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1200" : u; };
+/* Link Drive /file/d/ID/view = halaman pratinjau, tidak bunyi di <audio>;
+   ubah jadi unduhan langsung (file harus dibagikan "siapa saja yang
+   memiliki link"). Pertahanan bila backend/CONFIG masih memberi link mentah. */
+const driveAudio = u => { const m=String(u||"").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/i);
+  return m ? "https://drive.google.com/uc?export=download&id="+m[1] : u; };
 const esc = v => String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;")
   .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 let CFG = JSON.parse(JSON.stringify(CONFIG));
@@ -473,7 +478,7 @@ document.addEventListener("keydown", e=>{
    Wikimedia Commons (bukan dari situs referensi). */
 const DEFAULT_MUSIC = "https://upload.wikimedia.org/wikipedia/commons/2/2a/Gymnopedie_No._1_%28ISRC_USUAN1100787%29.mp3";
 let audio = null, musicSrc = "", musicStartApplied = null;
-function musicUrl(){ return CFG.music || DEFAULT_MUSIC; }
+function musicUrl(){ return driveAudio(CFG.music) || DEFAULT_MUSIC; }
 /* Detik mulai musik dari spreadsheet (musik_mulai_detik) / CONFIG:
    angka detik (45, "45,5") atau "menit:detik" ("1:23"). */
 function musicStartSec(){
