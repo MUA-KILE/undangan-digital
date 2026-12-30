@@ -42,8 +42,8 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 .page h2{font-size:2rem;color:var(--emerald);margin-top:8px}
 /* ===== BOTTOM NAV ===== */
 #bottomNav{position:absolute;left:0;right:0;bottom:0;height:76px;background:linear-gradient(180deg,var(--emerald2),var(--emerald));display:flex;z-index:20;border-top:1px solid rgba(201,162,75,.55);padding-bottom:env(safe-area-inset-bottom)}
-#bottomNav button{flex:1;background:none;border:none;color:#cfe0d4;font-family:'Jost';font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.65;transition:.3s;position:relative}
-#bottomNav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bottomNav button{flex:1;min-width:0;background:none;border:none;color:#cfe0d4;font-family:'Jost';font-size:.57rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.65;transition:.3s;position:relative}
+#bottomNav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #bottomNav button.active{color:var(--gold-soft);opacity:1}
 #bottomNav button.active::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:34px;height:3px;border-radius:0 0 6px 6px;background:var(--gold)}
 #pageDots{position:absolute;left:0;right:0;bottom:84px;display:flex;justify-content:center;gap:7px;z-index:15;pointer-events:none}
@@ -110,6 +110,24 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 .gallery figure{border-radius:16px;overflow:hidden;aspect-ratio:3/4;background:linear-gradient(150deg,var(--emerald2),var(--emerald) 70%);display:flex;align-items:center;justify-content:center;color:var(--gold-soft);font-family:'Great Vibes';font-size:1.6rem;border:1px solid rgba(201,162,75,.45)}
 .gallery figure:nth-child(3n){background:linear-gradient(150deg,#d9b45f,var(--gold) 55%,#8a6420);color:#fff8e7}
 .gallery img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ===== LOVE STORY ===== */
+.love-sub{font-family:'Playfair Display',serif;font-style:italic;font-size:1.15rem;color:var(--emerald2);margin-top:4px}
+.love-line{position:relative;margin:34px auto 0;max-width:640px;text-align:left}
+.love-line::before{content:"";position:absolute;top:6px;bottom:6px;left:15px;width:1px;background:linear-gradient(180deg,transparent,var(--gold) 6%,var(--gold) 94%,transparent)}
+.love-item{position:relative;padding:0 0 34px 48px}
+.love-item:last-child{padding-bottom:6px}
+.love-dot{position:absolute;left:4px;top:2px;width:23px;height:23px;border-radius:50%;background:var(--cream);border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.72rem;z-index:1}
+.love-photo{border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(150deg,var(--emerald2),var(--emerald) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gold-soft);border:1px solid rgba(201,162,75,.45);margin-bottom:16px}
+.love-photo .script{font-size:1.7rem;line-height:1.1}
+.love-photo small{letter-spacing:.3em;text-transform:uppercase;font-size:.6rem;opacity:.85}
+.love-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.love-item h3{font-size:1.3rem;color:var(--emerald)}
+.love-item p{color:#43564b;font-size:.97rem;margin-top:10px}
+.love-item p em{color:var(--emerald2)}
+.love-close{max-width:640px;margin:30px auto 0;background:radial-gradient(120% 100% at 50% 0%,var(--emerald2),var(--emerald) 75%);color:#d8e6dc;border-radius:20px;padding:34px 26px;border:1px solid rgba(201,162,75,.55)}
+.love-close .love-close-label{font-style:italic;color:var(--gold-soft);font-size:.95rem}
+.love-close blockquote{font-family:'Playfair Display',serif;font-size:1.25rem;line-height:1.55;color:#fff;margin-top:14px}
 /* ===== FORM ===== */
 form{display:grid;gap:12px;margin-top:24px;text-align:left}
 label{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--emerald2)}
@@ -134,7 +152,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   #app{inset:0;max-width:none;margin:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,#fdfaf2,var(--cream) 45%,#f3eddc)}
   #bottomNav{top:0;bottom:auto;height:72px;justify-content:center;gap:6px;padding:0 36px;border-top:none;border-bottom:1px solid rgba(201,162,75,.55);box-shadow:0 10px 30px rgba(6,63,46,.18)}
   .nav-brand{display:block;position:absolute;left:38px;top:50%;transform:translateY(-50%);font-family:'Playfair Display',serif;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft);white-space:nowrap}
-  #bottomNav button{flex:0 0 auto;flex-direction:row;gap:9px;padding:10px 20px;font-size:.72rem;border-radius:999px}
+  #bottomNav button{flex:0 0 auto;flex-direction:row;gap:8px;padding:10px 15px;font-size:.72rem;border-radius:999px}
   #bottomNav button svg{width:19px;height:19px}
   #bottomNav button:hover{opacity:1;background:rgba(251,247,238,.08)}
   #bottomNav button.active{background:rgba(201,162,75,.16)}
@@ -171,6 +189,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   .avatar{width:132px;height:132px;font-size:2.4rem}
   .events{grid-template-columns:1fr 1fr;gap:26px;max-width:980px;margin-left:auto;margin-right:auto}
   .events .card{padding:42px 34px}
+  /* Love Story: garis tengah, kartu selang-seling */
+  .love-line{max-width:980px}
+  .love-line::before{left:50%}
+  .love-item{width:50%;padding:0 52px 44px 0}
+  .love-item:nth-child(even){margin-left:50%;padding:0 0 44px 52px}
+  .love-dot{left:auto;right:-12px}
+  .love-item:nth-child(even) .love-dot{right:auto;left:-12px}
+  .love-close{max-width:760px;padding:44px 56px}
   /* Galeri tiga kolom */
   .gallery{grid-template-columns:repeat(3,1fr);gap:18px}
   /* RSVP: form kiri, ucapan kanan */
@@ -251,6 +277,59 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   </div>
 </section>
 
+<!-- ============ HALAMAN: LOVE STORY ============ -->
+<section class="page" data-page="cerita">
+  <div class="inner">
+    <p class="eyebrow">Our Love Story</p>
+    <h2>Berawal dari Follow,<br>Berakhir di Pelaminan. 🤍</h2>
+    <div class="divider"><span>◆</span></div>
+    <div class="love-line">
+      <article class="love-item">
+        <span class="love-dot">♥</span>
+        <div class="love-photo" data-love-photo="0"></div>
+        <h3>2022 — A Little Beginning</h3>
+        <p>Semua berawal dari sebuah notifikasi Instagram. Farid lebih dulu mengikuti akun Wita, lalu memberanikan diri mengirim DM sederhana untuk meminta follow back. Namun, maklumlah, Wita kala itu masih punya gengsi setinggi langit. DM Farid hanya dibaca tanpa balasan. 😅</p>
+        <p>Dengan keberaniannya, Farid kembali mencoba hingga akhirnya Wita memberikan follow back. Percakapan pun sempat terjalin, meski tak berlangsung lama karena kesibukan masing-masing di masa perkuliahan.</p>
+      </article>
+      <article class="love-item">
+        <span class="love-dot">♥</span>
+        <div class="love-photo" data-love-photo="1"></div>
+        <h3>2025 — A Second Chance</h3>
+        <p>Siapa sangka, sebuah story Instagram menjadi awal dari cerita yang kembali bersemi. Farid membalas story Wita, dan dari percakapan sederhana itu, komunikasi kami kembali terjalin semakin intens.</p>
+        <p>Terlebih, jarak yang memisahkan kami bukanlah hal kecil. Farid di Yogyakarta, sementara Wita di Bandung. Lucunya, sejak awal kami justru salah menebak asal daerah satu sama lain. Farid mengira Wita orang Jawa Timur, sedangkan Wita mengira Farid berdarah Jawa. Ternyata, kami sama-sama orang Sunda! 😅</p>
+      </article>
+      <article class="love-item">
+        <span class="love-dot">♥</span>
+        <div class="love-photo" data-love-photo="2"></div>
+        <h3>Awal 2026 — A Promise to Stay</h3>
+        <p>Jarak tak lagi menjadi alasan untuk saling mengenal lebih jauh. Dengan keberanian dan kesungguhan hatinya, Farid mengajak Wita untuk berkomitmen membawa hubungan ini menuju tujuan yang lebih serius.</p>
+        <p>Dan ternyata, si perempuan yang awalnya jutek dan penuh gengsi itu perlahan luluh juga oleh sitampan dan pemberani itu. Hehe.</p>
+      </article>
+      <article class="love-item">
+        <span class="love-dot">♥</span>
+        <div class="love-photo" data-love-photo="3"></div>
+        <h3>November 2026 — The Proposal</h3>
+        <p>Satu langkah lebih dekat menuju janji seumur hidup. Dengan penuh kesungguhan, Farid datang melamar Wita, membawa niat baik untuk melanjutkan kisah ini ke tahap berikutnya.</p>
+        <p>Sebuah momen yang menjadi bukti bahwa pertemuan sederhana bisa membawa dua hati pada tujuan yang luar biasa.</p>
+      </article>
+      <article class="love-item">
+        <span class="love-dot">♥</span>
+        <div class="love-photo" data-love-photo="4"></div>
+        <h3>Mei 2027 — Forever Begins</h3>
+        <p>Setelah perjalanan panjang, jarak yang ditempuh, doa yang dipanjatkan, serta perjuangan untuk saling meyakinkan, akhirnya kami sampai pada hari yang selama ini diimpikan.</p>
+        <p>Bukan lagi tentang siapa yang lebih dulu mengikuti Instagram, siapa yang gengsi membalas pesan, atau seberapa jauh jarak memisahkan.</p>
+        <p>Kini, kami memilih untuk saling menggenggam, berjalan bersama, dan mengikat janji suci dalam sebuah pernikahan.</p>
+        <p><em>Dari sebuah follow Instagram, menuju follow each other for a lifetime.</em></p>
+        <p>Bismillah, forever starts here. 🤍</p>
+      </article>
+    </div>
+    <div class="love-close">
+      <p class="love-close-label">Satu kalimat yang paling manis untuk penutup histori kalian:</p>
+      <blockquote>&ldquo;Ternyata, yang awalnya hanya berani meminta follow back, kini datang dengan keberanian untuk meminta Wita menjadi teman hidupnya.&rdquo; 🥹🤍</blockquote>
+    </div>
+  </div>
+</section>
+
 <!-- ============ HALAMAN: ACARA ============ -->
 <section class="page" data-page="acara">
   <div class="inner">
@@ -323,6 +402,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
 <nav id="bottomNav"><span class="nav-brand">Undangan Pernikahan</span>
   <button data-go="home" class="active"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
   <button data-go="mempelai"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="10" r="5"/></svg>Mempelai</button>
+  <button data-go="cerita"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 11C19 15.4 12 20 12 20z"/></svg>Cerita</button>
   <button data-go="acara"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Acara</button>
   <button data-go="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg>Galeri</button>
   <button data-go="rsvp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3-6.2"/><path d="M21 4v5h-5"/></svg>RSVP</button>
@@ -354,6 +434,8 @@ const CONFIG = {
       maps: "https://maps.google.com/?q=contoh+lokasi" }
   ],
   gallery: ["", "", "", "", "", ""],          // isi URL foto, kosong = placeholder
+  loveStoryPhotos: ["", "", "", "", ""],      // foto Love Story 2022/2025/Awal 2026/Nov 2026/Mei 2027; kosong = placeholder
+                                              // dari spreadsheet: foto_love_2022, foto_love_2025, foto_love_2026_awal, foto_love_2026_november, foto_love_2027_mei
   music: "",                                   // URL file mp3; kosong = lagu bawaan (Gymnopédie No. 1, CC BY)
   musicStart: 0,                               // musik mulai dari detik ini (mis. 45 atau "1:23"); 0 = dari awal
   whatsapp: "6281234567890",                   // nomor WA penerima RSVP
@@ -439,6 +521,14 @@ function render(){
     src ? '<figure><img src="'+esc(driveImg(src))+'" alt="Foto '+(i+1)+'" loading="lazy"></figure>'
         : '<figure>'+esc(initial(short(CFG.groom)))+' &amp; '+esc(initial(short(CFG.bride)))+'</figure>'
   ).join("");
+  const loveYears = ["2022", "2025", "Awal 2026", "November 2026", "Mei 2027"];
+  document.querySelectorAll("[data-love-photo]").forEach(el => {
+    const i = +el.dataset.lovePhoto;
+    const src = (CFG.loveStoryPhotos || [])[i];
+    el.innerHTML = src
+      ? '<img src="'+esc(driveImg(src))+'" alt="Love Story '+esc(loveYears[i]||"")+'" loading="lazy">'
+      : '<span class="script">'+esc(initial(short(CFG.groom)))+' &amp; '+esc(initial(short(CFG.bride)))+'</span><small>'+esc(loveYears[i]||"")+'</small>';
+  });
   $("banks").innerHTML = (CFG.banks||[]).map(b =>
     '<div class="card bank"><p class="eyebrow">'+esc(b.bank)+'</p>'+
     '<p class="num">'+esc(b.number)+'</p><p style="color:var(--muted)">'+esc(b.holder)+'</p>'+
@@ -463,6 +553,8 @@ function mergeData(d){
     CFG.musicStart = d.musicStart;   // 0 pun valid: menimpa CONFIG
   if (d.events && d.events.length) CFG.events = d.events;
   if (d.gallery && d.gallery.length) CFG.gallery = d.gallery;
+  if (d.loveStoryPhotos && d.loveStoryPhotos.length)
+    CFG.loveStoryPhotos = CFG.loveStoryPhotos.map((v,i)=> d.loveStoryPhotos[i] || v);
   if (d.banks && d.banks.length) CFG.banks = d.banks;
 }
 async function apiPost(action, data){
