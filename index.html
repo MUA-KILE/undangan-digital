@@ -32,7 +32,11 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 .page.active{opacity:1;pointer-events:auto;transform:none;z-index:2}
 .page.from-left{transform:translateX(-46px)}
 .page.active.from-left{transform:none}
-.page::before{content:"";position:absolute;inset:12px;border:1px solid rgba(201,162,75,.4);border-radius:20px;pointer-events:none}
+/* Bingkai halaman: fixed terhadap viewport (bukan absolute di dalam
+   .page yang scroll) supaya garisnya utuh dari atas sampai bawah,
+   tidak terputus/ikut bergeser saat konten di-scroll. */
+.page::before{content:"";position:fixed;top:12px;bottom:88px;left:50%;transform:translateX(-50%);width:calc(min(480px,100vw) - 24px);border:1px solid rgba(201,162,75,.4);border-radius:20px;pointer-events:none;z-index:4}
+@media(min-width:520px) and (max-width:899px){.page::before{top:28px;bottom:104px;width:calc(480px - 24px)}}
 .page h2{font-size:2rem;color:var(--emerald);margin-top:8px}
 .page .inner{position:relative;animation:rise .7s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -124,7 +128,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   #pageDots{bottom:26px}
   #musicBtn{right:30px;bottom:30px}
   .page{top:72px;bottom:0;padding:58px clamp(48px,6vw,96px) 64px}
-  .page::before{inset:22px;border-radius:26px}
+  .page::before{top:94px;bottom:22px;left:22px;right:22px;width:auto;transform:none;border-radius:26px}
   .page .inner{max-width:1140px;margin:0 auto}
   .page h2{font-size:2.6rem}
   /* Cover desktop */
@@ -479,6 +483,7 @@ document.addEventListener("keydown", e=>{
 const DEFAULT_MUSIC = "https://upload.wikimedia.org/wikipedia/commons/2/2a/Gymnopedie_No._1_%28ISRC_USUAN1100787%29.mp3";
 let audio = null, musicSrc = "", musicStartApplied = null;
 let musicCandidates = [], musicIdx = 0, musicWantPlay = false, musicFailed = false;
+let musicSeekPending = false;
 function driveId(u){ const m=String(u||"").match(/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)|drive\.usercontent\.google\.com\/download\?(?:[^#]*&)?id=)([\w-]{10,})/i); return m ? m[1] : ""; }
 function musicUrl(){ return driveAudio(CFG.music) || DEFAULT_MUSIC; }
 /* Endpoint Drive bergantian bila satu gagal di browser tamu:
@@ -500,17 +505,19 @@ function musicStartSec(){
   const sec = m ? (+m[1]) * 60 + parseFloat(m[2]) : parseFloat(text);
   return isFinite(sec) && sec > 0 ? sec : 0;
 }
-/* Seek HANYA setelah metadata siap; sebelum itu currentTime bisa
-   memicu error/abort di sebagian browser. */
-function seekMusicStart(a){
+/* Seek ke detik mulai HANYA setelah audio benar-benar playing.
+   Seek sebelum play/range siap (mis. langsung lompat ke detik 17)
+   membuat sebagian browser membatalkan play (AbortError) atau
+   menggantung menunggu range, jadi autoplay gagal walau file 200. */
+function seekMusicStartAfterPlaying(a){
+  if (!musicSeekPending) return;
+  musicSeekPending = false;
   const start = musicStartSec();
-  const apply = () => {
-    if (a.readyState < 1) return;
-    try { a.currentTime = (isFinite(a.duration) && a.duration > 0 && start >= a.duration) ? 0 : start; }
-    catch(e){}
-  };
-  if (a.readyState >= 1) apply();
-  else a.addEventListener("loadedmetadata", apply, { once: true });
+  musicStartApplied = start;
+  if (start > 0 && a.currentTime < start - 0.25 &&
+      !(isFinite(a.duration) && a.duration > 0 && start >= a.duration)) {
+    try { a.currentTime = start; } catch(e){ /* tetap bunyi dari awal */ }
+  }
 }
 function updateMusicUI(){
   const playing = !!(audio && !audio.paused && !audio.ended);
@@ -532,81 +539,109 @@ function tryNextMusicCandidate(){
 function playMusic(){
   if (!audio) return;
   const a = audio;
-  const attempt = () => {
-    if (audio !== a || !musicWantPlay) return;
-    const p = a.play();
+  const attempt = retried => {
+    if (audio !== a || !musicWantPlay || !a.paused) return;
+    let p;
+    try { p = a.play(); } catch(e){ p = Promise.reject(e); }
     if (p && p.catch) p.catch(err => {
-      /* Autoplay ditolak / play terputus bukan kegagalan sumber:
+      if (audio !== a || !musicWantPlay) return;
+      /* AbortError = play terputus (load/seek/ganti src bersamaan):
+         coba sekali lagi, jangan langsung vonis gagal/toast. */
+      if (err && err.name === "AbortError" && !retried) {
+        setTimeout(() => attempt(true), 350);
+        return;
+      }
+      /* Autoplay ditolak browser bukan kegagalan sumber:
          jangan ganti endpoint, jangan toast; tamu ketuk disc. */
       if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) { updateMusicUI(); return; }
-      if (audio === a && musicWantPlay) tryNextMusicCandidate();
+      tryNextMusicCandidate();
     });
   };
-  /* Tunggu canplay dulu bila data belum siap, baru play (sekali retry
-     otomatis lewat kandidat berikutnya bila tetap gagal). */
-  if (a.readyState >= 3) attempt();
-  else {
-    let done = false;
-    const go = () => { if (!done) { done = true; attempt(); } };
-    a.addEventListener("canplay", go, { once: true });
-    setTimeout(go, 4000);
-  }
+  /* Play langsung di dalam ketukan Buka Undangan, tanpa menunggu
+     canplay dan tanpa seek dulu; seek menyusul saat event playing. */
+  attempt(false);
 }
-function createMusicAudio(){
-  const url = musicCandidates[musicIdx];
-  musicSrc = url;
-  musicStartApplied = musicStartSec();
+/* Satu elemen Audio dipakai terus. Ganti src pada elemen yang sama
+   (bukan new Audio) supaya izin autoplay dari ketukan Buka Undangan
+   tidak hilang saat data spreadsheet tiba dan sumber berubah. */
+function ensureMusicAudio(){
+  if (audio) return audio;
   const a = new Audio();
   audio = a;
-  a.loop = false; a.volume = 0.55; a.preload = "metadata";
-  a.src = url;
+  a.loop = false; a.volume = 0.55; a.preload = "auto";
   a.addEventListener("play", updateMusicUI);
   a.addEventListener("pause", updateMusicUI);
-  a.addEventListener("loadedmetadata", () => { seekMusicStart(a); });
+  a.addEventListener("playing", () => { updateMusicUI(); seekMusicStartAfterPlaying(a); });
   a.addEventListener("ended", () => {
     if (audio !== a) return;
-    seekMusicStart(a);
+    musicSeekPending = musicStartSec() > 0;   // loop: play dulu, baru seek
     musicWantPlay = true;
     playMusic();
   });
   a.addEventListener("error", () => {
-    if (audio !== a) return;
+    if (audio !== a || !musicSrc) return;
     if (musicWantPlay) tryNextMusicCandidate(); else updateMusicUI();
   }, true);
-  a.load();
-  $("musicBtn").style.display = "block";
+  return a;
+}
+function createMusicAudio(){
+  const a = ensureMusicAudio();
+  const url = musicCandidates[musicIdx];
+  const resolved = new URL(url, location.href).href;
+  if (a.src !== resolved) {          // jangan ganti src bila sama
+    musicSrc = url;
+    musicSeekPending = musicStartSec() > 0;
+    a.src = url;
+    a.load();
+  } else {
+    musicSrc = url;
+  }
+  if (opened) $("musicBtn").style.display = "block";
   if (musicWantPlay) playMusic();
   updateMusicUI();
 }
 function syncMusic(){
-  updateMusicUI();
-  if (!opened) return;
   const candidates = buildMusicCandidates();
   if (audio && candidates.join("|") === musicCandidates.join("|")) {
     if (musicStartApplied !== musicStartSec()) {
       musicStartApplied = musicStartSec();
-      if (audio.currentTime < musicStartApplied) seekMusicStart(audio);
+      musicSeekPending = musicStartApplied > 0;
+      if (!audio.paused && !audio.ended) seekMusicStartAfterPlaying(audio);
     }
+    if (opened) {
+      $("musicBtn").style.display = "block";
+      if (musicWantPlay && audio.paused && !musicFailed) playMusic();
+    }
+    updateMusicUI();
     return;
   }
-  if (audio) audio.pause();
   musicCandidates = candidates;
   musicIdx = 0;
   musicFailed = false;
+  if (!opened) {
+    /* Siapkan elemen + preload sebelum cover dibuka, belum diputar. */
+    musicWantPlay = false;
+    createMusicAudio();
+    return;
+  }
   musicWantPlay = true;
   createMusicAudio();
 }
-updateMusicUI();
+syncMusic();
 $("musicBtn").addEventListener("click", () => {
-  if (!audio) { syncMusic(); return; }
+  if (!audio) { musicWantPlay = true; syncMusic(); return; }
   if (audio.paused) {
     musicWantPlay = true;
-    if (musicFailed) { musicFailed = false; musicIdx = 0; createMusicAudio(); }
-    else playMusic();
+    if (musicFailed) {
+      musicFailed = false; musicIdx = 0;
+      createMusicAudio();
+      if (audio.paused) { musicSeekPending = musicStartSec() > 0; audio.load(); playMusic(); }
+    } else playMusic();
   } else { musicWantPlay = false; audio.pause(); }
 });
 $("openBtn").addEventListener("click", () => {
   opened = true;
+  musicWantPlay = true;
   $("cover").classList.add("open");
   const start = pages.findIndex(p => p.dataset.page === location.hash.slice(1));
   if (start > 0) goTo(start);
