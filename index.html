@@ -27,16 +27,18 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 #app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--cream);box-shadow:0 0 60px rgba(0,0,0,.45);overflow:hidden}
 @media(min-width:520px){#app{top:16px;bottom:16px;border-radius:28px}}
 /* ===== HALAMAN ===== */
-.page{position:absolute;inset:0;bottom:76px;overflow-y:auto;overscroll-behavior:contain;padding:44px 24px 36px;text-align:center;opacity:0;pointer-events:none;transform:translateX(46px);transition:opacity .55s ease,transform .55s cubic-bezier(.3,.8,.3,1);scrollbar-width:none}
+.page{position:absolute;inset:0;bottom:76px;overflow-y:auto;overscroll-behavior:contain;padding:44px 24px 64px;text-align:center;opacity:0;pointer-events:none;transform:translateX(46px);transition:opacity .55s ease,transform .55s cubic-bezier(.3,.8,.3,1);scrollbar-width:none}
 .page::-webkit-scrollbar{display:none}
 .page.active{opacity:1;pointer-events:auto;transform:none;z-index:2}
 .page.from-left{transform:translateX(-46px)}
 .page.active.from-left{transform:none}
-/* Bingkai halaman: fixed terhadap viewport (bukan absolute di dalam
-   .page yang scroll) supaya garisnya utuh dari atas sampai bawah,
-   tidak terputus/ikut bergeser saat konten di-scroll. */
-.page::before{content:"";position:fixed;top:12px;bottom:88px;left:50%;transform:translateX(-50%);width:calc(min(480px,100vw) - 24px);border:1px solid rgba(201,162,75,.4);border-radius:20px;pointer-events:none;z-index:4}
-@media(min-width:520px) and (max-width:899px){.page::before{top:28px;bottom:104px;width:calc(480px - 24px)}}
+/* Bingkai PAKEM: satu garis tetap di #app (di luar .page), diam di
+   layar dari atas sampai bawah di semua halaman, tidak ikut scroll
+   maupun transisi ganti halaman. Konten .page yang scroll di
+   dalamnya. Bawahnya berhenti di atas bottom nav (76px) + jarak,
+   jadi tidak tertutup nav. Cover (z50) tetap menutupinya saat
+   undangan belum dibuka, disc musik (z40) tetap di atasnya. */
+#app::after{content:"";position:absolute;top:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));left:12px;border:1px solid rgba(201,162,75,.65);border-radius:20px;pointer-events:none;z-index:30}
 .page h2{font-size:2rem;color:var(--emerald);margin-top:8px}
 .page .inner{position:relative;animation:rise .7s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -128,7 +130,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   #pageDots{bottom:26px}
   #musicBtn{right:30px;bottom:30px}
   .page{top:72px;bottom:0;padding:58px clamp(48px,6vw,96px) 64px}
-  .page::before{top:94px;bottom:22px;left:22px;right:22px;width:auto;transform:none;border-radius:26px}
+  #app::after{top:94px;bottom:22px;left:22px;right:22px;border-radius:26px}
   .page .inner{max-width:1140px;margin:0 auto}
   .page h2{font-size:2.6rem}
   /* Cover desktop */
@@ -269,7 +271,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
       <div><label>Jumlah Tamu</label>
         <select id="rsvpCount"><option>1 orang</option><option>2 orang</option><option>3 orang</option><option>4 orang</option></select></div>
       <button class="btn" type="submit">Kirim RSVP</button>
-      <button class="btn ghost" type="button" id="rsvpWa">Kirim via WhatsApp</button>
     </form>
     <div class="divider" style="margin-top:38px"><span>◆</span></div>
     <p class="eyebrow">Doa &amp; Ucapan</p>
@@ -648,13 +649,6 @@ $("openBtn").addEventListener("click", () => {
   syncMusic();   // autoplay mulai dari ketukan Buka Undangan ini
 });
 
-function rsvpWa(){
-  const msg = "Halo, saya *"+$("rsvpName").value+"*.\nKonfirmasi kehadiran undangan "+
-    first(CFG.groom.name)+" & "+first(CFG.bride.name)+": *"+$("rsvpAttend").value+
-    "* ("+$("rsvpCount").value+"). Terima kasih.";
-  window.open("https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent(msg), "_blank");
-}
-$("rsvpWa").addEventListener("click", rsvpWa);
 $("rsvpForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
@@ -662,8 +656,8 @@ $("rsvpForm").addEventListener("submit", async e => {
       nama: $("rsvpName").value, hadir: $("rsvpAttend").value,
       jumlah: parseInt($("rsvpCount").value, 10) || 1 });
     toast(res && res.success ? "RSVP tersimpan, terima kasih ✓"
-      : ((res && res.message) || "RSVP belum tersimpan, coba via WhatsApp."));
-  } catch(err){ toast("RSVP belum tersimpan, coba via WhatsApp."); }
+      : ((res && res.message) || "RSVP belum tersimpan, coba lagi."));
+  } catch(err){ toast("RSVP belum tersimpan, coba lagi."); }
 });
 
 /* Ucapan terpusat dari API, fallback contoh lokal bila API kosong/gagal */
